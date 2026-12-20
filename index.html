@@ -8,42 +8,23 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --navy: #0f1f3d;
-      --navy-2: #1b3564;
-      --gold: #d4a017;
-      --gold-soft: #fdf6e2;
-      --bg: #f4f6fa;
-      --card: #ffffff;
-      --text: #1c2430;
-      --muted: #5c687a;
-      --border: #dfe5ef;
-      --ok: #15803d;
-      --warn: #b45309;
-      --err: #b91c1c;
+      --navy: #0f1f3d; --navy-2: #1b3564; --gold: #d4a017; --gold-soft: #fdf6e2;
+      --bg: #f4f6fa; --card: #ffffff; --text: #1c2430; --muted: #5c687a;
+      --border: #dfe5ef; --ok: #15803d; --warn: #b45309; --err: #b91c1c;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
-      background: linear-gradient(135deg, var(--navy), var(--navy-2));
-      color: #fff;
-      padding: 16px 20px;
-      border-bottom: 3px solid var(--gold);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff;
+      padding: 16px 20px; border-bottom: 3px solid var(--gold);
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     }
     header h1 { margin: 0; font-size: 1.2rem; color: #fff; }
     header small { color: #f6e29c; display: block; margin-top: 2px; }
     .container { max-width: 1160px; margin: 18px auto; padding: 0 14px 54px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(15,31,61,.04);
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,31,61,.04);
     }
     .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
     .kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
@@ -52,23 +33,13 @@
     .kpi strong { font-size: 1.25rem; color: var(--navy); }
     label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: .95rem;
-      background: #fff;
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: .95rem; background: #fff;
     }
-    textarea { min-height: 86px; font-family: monospace; direction: ltr; text-align: left; }
+    textarea { min-height: 92px; font-family: monospace; direction: ltr; text-align: left; }
     button {
-      border: 0;
-      border-radius: 8px;
-      padding: 9px 14px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: .9rem;
-      background: var(--navy);
-      color: #fff;
+      border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer;
+      font-weight: 600; font-size: .9rem; background: var(--navy); color: #fff;
     }
     button.gold { background: var(--gold); color: #111; }
     button.ok { background: var(--ok); }
@@ -76,7 +47,7 @@
     button.warn { background: var(--warn); }
     button.ghost { background: #eef2f7; color: var(--navy); }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .check-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: .9rem; color: var(--text); }
+    .check-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: .9rem; }
     .check-row input { width: auto; margin: 0; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tabs button.active { background: var(--gold); color: #111; }
@@ -93,35 +64,33 @@
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       padding: 14px; border: 1px dashed var(--gold); border-radius: 12px; background: var(--gold-soft);
     }
-    .qr-card canvas, .qr-card img { width: 180px; height: 180px; background: #fff; padding: 6px; border-radius: 8px; }
+    .qr-box {
+      width: 196px; min-height: 196px; background: #fff; padding: 8px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
+    }
+    .qr-box img, .qr-box canvas { width: 180px; height: 180px; display: block; }
     .hidden { display: none !important; }
-
     #receiptModal {
       position: fixed; inset: 0; background: rgba(15,31,61,.55);
       display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px;
     }
     .receipt-sheet {
       width: 80mm; max-width: 100%; background: #fff; color: #111;
-      padding: 14px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
-      font-size: 13px; line-height: 1.5;
+      padding: 14px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.5;
     }
     .receipt-sheet h4 { margin: 0; text-align: center; font-size: 15px; }
     .receipt-sheet .sub { text-align: center; font-size: 11px; color: #475569; margin-bottom: 8px; }
     .receipt-line { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding: 4px 0; }
     .receipt-total { display: flex; justify-content: space-between; font-weight: 700; padding-top: 8px; font-size: 14px; }
-
     @media print {
       body.printing-receipt > *:not(#receiptModal) { display: none !important; }
       body.printing-receipt #receiptModal { position: static; background: none; padding: 0; }
       body.printing-receipt .receipt-sheet { border: 0; width: 80mm; padding: 0; }
       body.printing-receipt .no-print { display: none !important; }
-      body:not(.printing-receipt) header,
-      body:not(.printing-receipt) .tabs,
-      body:not(.printing-receipt) .no-print,
-      body:not(.printing-receipt) button,
+      body:not(.printing-receipt) header, body:not(.printing-receipt) .tabs,
+      body:not(.printing-receipt) .no-print, body:not(.printing-receipt) button,
       body:not(.printing-receipt) #receiptModal { display: none !important; }
       body { background: #fff; }
-      .card { box-shadow: none; border: 1px solid #ccc; }
     }
   </style>
 </head>
@@ -129,13 +98,12 @@
   <header>
     <div>
       <h1>عالم الإضاءة الحديثة</h1>
-      <small>نظام الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم (نسخة بريمو)</small>
+      <small>نظام الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم</small>
     </div>
     <div class="row" id="sessionBar"></div>
   </header>
 
   <main class="container">
-    <!-- شاشة الدخول -->
     <section class="card" id="loginCard">
       <h2 style="margin-top:0">تسجيل الدخول</h2>
       <div class="grid">
@@ -148,16 +116,25 @@
           <input id="loginPass" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" />
         </div>
       </div>
+
+      <div id="adminAuthBox" class="grid hidden" style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;border:1px solid var(--border)">
+        <div>
+          <label>بريد الأدمن في Firebase Auth</label>
+          <input id="authEmail" value="admin@mlw-lighting.local" dir="ltr" />
+        </div>
+        <div>
+          <label>كلمة سر حساب Firebase Auth</label>
+          <input id="authPass" type="password" placeholder="كلمة سر حساب الأدمن في Firebase" />
+        </div>
+      </div>
+
       <div class="row" style="margin-top:12px">
         <button class="gold" id="loginBtn">دخول</button>
+        <button class="ghost" id="toggleAdminAuthBtn" type="button">حساب Firebase للأدمن</button>
       </div>
       <div id="loginMsg"></div>
-      <small style="display:block;margin-top:10px;color:var(--muted)">
-        كلمة سر الأدمن مستقلة: <b>admin123</b> (كود <b>1234</b>) — كلمة سر الموظفين مستقلة: <b>1111</b> (يمكن تغيير كل منهما من الإعدادات).
-      </small>
     </section>
 
-    <!-- بوابة الموظف -->
     <section class="card hidden" id="empPortal">
       <div class="row" style="justify-content:space-between">
         <div>
@@ -166,13 +143,11 @@
         </div>
         <button class="ghost" id="empLogoutBtn">خروج</button>
       </div>
-
       <div class="row" style="margin-top:14px">
         <button class="ok" id="empCheckInBtn">تسجيل حضور</button>
         <button class="err" id="empCheckOutBtn">تسجيل انصراف</button>
         <button class="gold" id="empQrBtn">مسح QR للحضور/الانصراف</button>
       </div>
-
       <div class="card hidden" id="qrScanBox" style="margin-top:12px;background:#f8fafc">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
           <strong>مسح باركود الحضور والانصراف</strong>
@@ -180,35 +155,19 @@
         </div>
         <video id="qrVideo" style="width:100%;max-width:360px;border-radius:10px;background:#000" playsinline></video>
         <div class="grid" style="margin-top:10px">
-          <div>
-            <label>أو الصق رمز الـ QR المطبوع (مثال: MLW-IN-2026)</label>
-            <input id="manualQrInput" placeholder="MLW-IN-... أو MLW-OUT-..." />
-          </div>
-          <div style="display:flex;align-items:flex-end">
-            <button id="applyManualQrBtn">تأكيد الرمز</button>
-          </div>
+          <div><label>أو الصق رمز الـ QR المطبوع</label><input id="manualQrInput" placeholder="MLW-IN-... أو MLW-OUT-..." /></div>
+          <div style="display:flex;align-items:flex-end"><button id="applyManualQrBtn">تأكيد الرمز</button></div>
         </div>
       </div>
-
       <div id="empMsg"></div>
-
       <h3 style="margin-top:18px">سجلي الأخير</h3>
-      <table>
-        <thead><tr><th>التاريخ</th><th>النوع</th><th>الوقت</th><th>الطريقة</th></tr></thead>
-        <tbody id="empLogsBody"></tbody>
-      </table>
-
+      <table><thead><tr><th>التاريخ</th><th>النوع</th><th>الوقت</th><th>الطريقة</th></tr></thead><tbody id="empLogsBody"></tbody></table>
       <h3 style="margin-top:18px">السلف المسجلة</h3>
-      <table>
-        <thead><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
-        <tbody id="empAdvancesBody"></tbody>
-      </table>
+      <table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody id="empAdvancesBody"></tbody></table>
     </section>
 
-    <!-- لوحة الأدمن -->
     <section class="hidden" id="adminPanel">
       <div class="kpis" id="kpiRow"></div>
-
       <div class="tabs">
         <button class="active" data-tab="attendance">الحضور والانصراف</button>
         <button data-tab="qr">باركود الحضور (QR)</button>
@@ -217,7 +176,6 @@
         <button data-tab="settings">الإعدادات والأمان</button>
       </div>
 
-      <!-- تبويب الحضور -->
       <div class="card admin-tab" id="tab-attendance">
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
           <h3 style="margin:0">سجل الحضور والانصراف</h3>
@@ -228,33 +186,18 @@
           </div>
         </div>
         <div class="grid" style="margin-bottom:12px">
-          <div>
-            <label>الموظف</label>
-            <select id="attEmpSelect"></select>
-          </div>
-          <div>
-            <label>النوع</label>
-            <select id="attType">
-              <option value="حضور">حضور</option>
-              <option value="انصراف">انصراف</option>
-            </select>
-          </div>
-          <div style="display:flex;align-items:flex-end">
-            <button id="adminAddAttBtn">إضافة قيد</button>
-          </div>
+          <div><label>الموظف</label><select id="attEmpSelect"></select></div>
+          <div><label>النوع</label><select id="attType"><option value="حضور">حضور</option><option value="انصراف">انصراف</option></select></div>
+          <div style="display:flex;align-items:flex-end"><button id="adminAddAttBtn">إضافة قيد</button></div>
         </div>
-        <table>
-          <thead><tr><th>الموظف</th><th>الكود</th><th>النوع</th><th>الوقت</th><th>الطريقة</th><th>حذف</th></tr></thead>
-          <tbody id="adminAttBody"></tbody>
-        </table>
+        <table><thead><tr><th>الموظف</th><th>الكود</th><th>النوع</th><th>الوقت</th><th>الطريقة</th><th>حذف</th></tr></thead><tbody id="adminAttBody"></tbody></table>
       </div>
 
-      <!-- تبويب باركود الحضور والانصراف -->
       <div class="card admin-tab hidden" id="tab-qr">
         <div class="row" style="justify-content:space-between;margin-bottom:12px">
           <div>
             <h3 style="margin:0">باركود تسجيل الحضور والانصراف</h3>
-            <small style="color:var(--muted)">اطبع الكارتين وعلّقهما في المحل أو الموقع ليقوم الموظف بمسحهما.</small>
+            <small style="color:var(--muted)">يتغير تلقائياً كل يوم، ويمكنك توليد رمز إضافي فوراً.</small>
           </div>
           <div class="row">
             <button class="gold" id="rotateQrBtn">توليد رموز جديدة</button>
@@ -262,86 +205,54 @@
           </div>
         </div>
         <div class="grid">
-          <div class="qr-card">
-            <strong>باركود تسجيل الحضور</strong>
-            <canvas id="qrCheckInCanvas"></canvas>
-            <code id="qrCheckInCode" style="font-size:.82rem"></code>
-          </div>
-          <div class="qr-card">
-            <strong>باركود تسجيل الانصراف</strong>
-            <canvas id="qrCheckOutCanvas"></canvas>
-            <code id="qrCheckOutCode" style="font-size:.82rem"></code>
-          </div>
+          <div class="qr-card"><strong>باركود تسجيل الحضور</strong><div class="qr-box" id="qrCheckInBox"></div><code id="qrCheckInCode"></code></div>
+          <div class="qr-card"><strong>باركود تسجيل الانصراف</strong><div class="qr-box" id="qrCheckOutBox"></div><code id="qrCheckOutCode"></code></div>
         </div>
       </div>
 
-      <!-- تبويب الموظفين وكلمات السر -->
       <div class="card admin-tab hidden" id="tab-employees">
         <h3 style="margin-top:0">إضافة موظف جديد</h3>
         <div class="grid" style="margin-bottom:12px">
           <div><label>الاسم</label><input id="empName" placeholder="مثال: ياسين" /></div>
           <div><label>الكود</label><input id="empCode" placeholder="مثال: 108" /></div>
-          <div><label>كلمة مرور فردية (اختياري)</label><input id="empPass" placeholder="تُترك فارغة لاستخدام كلمة سر الموظفين" /></div>
-          <div><label>الراتب الشهري</label><input id="empSalary" type="number" min="0" placeholder="6000" /></div>
+          <div><label>كلمة مرور فردية (اختياري)</label><input id="empPass" /></div>
+          <div><label>الراتب الشهري</label><input id="empSalary" type="number" min="0" /></div>
           <div><label>رقم واتساب</label><input id="empPhone" placeholder="2010..." /></div>
         </div>
         <div class="row" style="margin-bottom:14px">
           <button class="gold" id="addEmpBtn">إضافة موظف</button>
           <button class="ghost" id="copyCredsBtn">نسخ بيانات الدخول</button>
         </div>
-
-        <h3>قائمة الموظفين وتعديل كلمات السر</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>الاسم</th><th>الكود</th><th>كلمة السر الفردية</th><th>الراتب</th><th>واتساب</th><th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="empTableBody"></tbody>
-        </table>
+        <table><thead><tr><th>الاسم</th><th>الكود</th><th>الحالة</th><th>الراتب</th><th>واتساب</th><th>إجراءات</th></tr></thead><tbody id="empTableBody"></tbody></table>
       </div>
 
-      <!-- تبويب السلف والرواتب -->
       <div class="card admin-tab hidden" id="tab-advances">
         <h3 style="margin-top:0">تسجيل سلفة</h3>
         <div class="grid" style="margin-bottom:12px">
           <div><label>الموظف</label><select id="advEmpSelect"></select></div>
-          <div><label>قيمة السلفة</label><input id="advAmount" type="number" min="1" placeholder="500" /></div>
-          <div><label>ملاحظة</label><input id="advNote" placeholder="سلفة يومية" /></div>
+          <div><label>قيمة السلفة</label><input id="advAmount" type="number" min="1" /></div>
+          <div><label>ملاحظة</label><input id="advNote" /></div>
           <div style="display:flex;align-items:flex-end"><button id="addAdvBtn">تسجيل سلفة</button></div>
         </div>
         <div class="row" style="margin-bottom:12px">
           <button class="ok" id="exportPayrollBtn">تصدير كشف الرواتب (Excel)</button>
           <button class="ghost" id="printPayrollBtn">طباعة الكشف</button>
         </div>
-
         <h3>ملخص الرواتب والصافي</h3>
-        <table>
-          <thead><tr><th>الموظف</th><th>الراتب</th><th>إجمالي السلف</th><th>الصافي</th><th>إيصال 80mm</th></tr></thead>
-          <tbody id="payrollBody"></tbody>
-        </table>
-
+        <table><thead><tr><th>الموظف</th><th>الراتب</th><th>إجمالي السلف</th><th>الصافي</th><th>إيصال 80mm</th></tr></thead><tbody id="payrollBody"></tbody></table>
         <h3 style="margin-top:18px">سجل السلف التفصيلي</h3>
-        <table>
-          <thead><tr><th>التاريخ</th><th>الموظف</th><th>المبلغ</th><th>ملاحظة</th><th>إيصال / حذف</th></tr></thead>
-          <tbody id="advancesLogBody"></tbody>
-        </table>
+        <table><thead><tr><th>التاريخ</th><th>الموظف</th><th>المبلغ</th><th>ملاحظة</th><th>إيصال / حذف</th></tr></thead><tbody id="advancesLogBody"></tbody></table>
       </div>
 
-      <!-- تبويب الإعدادات والأمان -->
       <div class="card admin-tab hidden" id="tab-settings">
-        <h3 style="margin-top:0">فصل كلمات السر (أدمن مستقل / موظفين مستقل)</h3>
+        <h3 style="margin-top:0">فصل كلمات السر</h3>
         <div class="grid" style="margin-bottom:12px">
           <div><label>كود الأدمن</label><input id="adminCodeInput" /></div>
-          <div><label>كلمة سر الأدمن (لوحدها)</label><input id="adminPassInput" type="password" placeholder="اتركها فارغة للإبقاء على الحالية" /></div>
-          <div><label>كلمة سر الموظفين (الموحدة)</label><input id="staffPassInput" type="password" placeholder="مثال: 1111 (اتركها للإبقاء)" /></div>
+          <div><label>كلمة سر الأدمن الجديدة</label><input id="adminPassInput" type="password" /></div>
+          <div><label>كلمة سر الموظفين الجديدة</label><input id="staffPassInput" type="password" /></div>
           <div style="display:flex;align-items:flex-end"><button class="gold" id="saveAdminBtn">حفظ كلمات السر</button></div>
         </div>
-        <label class="check-row">
-          <input type="checkbox" id="useStaffPassForAllInput" />
-          <span>تطبيق كلمة سر الموظفين الموحدة على جميع الموظفين (وإلا يُقبل الفردي أو الموحد حسب الإعداد)</span>
-        </label>
-
+        <label class="check-row"><input type="checkbox" id="useStaffPassForAllInput" /><span>تطبيق كلمة سر الموظفين الموحدة على جميع الموظفين</span></label>
         <hr style="margin:18px 0;border:0;border-top:1px solid var(--border)" />
         <h3 style="margin-top:0">رابط التطبيق والمشاركة</h3>
         <div class="grid">
@@ -354,34 +265,23 @@
               <button class="ok" id="shareWaBtn">إرسال للجروب (واتساب)</button>
             </div>
           </div>
-          <div class="qr-card">
-            <strong>QR رابط التطبيق</strong>
-            <canvas id="qrAppCanvas"></canvas>
-            <small id="qrAppCaption" style="word-break:break-all;text-align:center"></small>
-          </div>
+          <div class="qr-card"><strong>QR رابط التطبيق</strong><div class="qr-box" id="qrAppBox"></div><small id="qrAppCaption"></small></div>
         </div>
-
         <hr style="margin:18px 0;border:0;border-top:1px solid var(--border)" />
         <h3 style="margin-top:0">النسخ الاحتياطي وFirebase Firestore</h3>
         <div class="row" style="margin-bottom:12px">
           <button class="ok" id="backupBtn">تحميل نسخة JSON</button>
-          <label class="pill" style="cursor:pointer;padding:9px 12px">
-            استعادة نسخة JSON
-            <input type="file" accept=".json" class="hidden" id="restoreInput" />
-          </label>
+          <label class="pill" style="cursor:pointer;padding:9px 12px">استعادة نسخة JSON<input type="file" accept=".json" class="hidden" id="restoreInput" /></label>
           <button class="ghost" id="syncNowBtn">رفع/مزامنة البيانات الآن</button>
         </div>
-        <label>إعدادات Firebase (JSON من لوحة Firebase Project Settings)</label>
-        <textarea id="firebaseConfigInput" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
-        <div class="row" style="margin-top:8px">
-          <button class="gold" id="saveFirebaseBtn">حفظ والاتصال بـ Firestore</button>
-        </div>
+        <label>إعدادات Firebase (JSON)</label>
+        <textarea id="firebaseConfigInput"></textarea>
+        <div class="row" style="margin-top:8px"><button class="gold" id="saveFirebaseBtn">حفظ والاتصال بـ Firestore</button></div>
         <div id="settingsMsg"></div>
       </div>
     </section>
   </main>
 
-  <!-- نافذة إيصال حراري 80mm -->
   <div id="receiptModal" class="hidden">
     <div class="receipt-sheet">
       <h4>عالم الإضاءة الحديثة</h4>
@@ -396,863 +296,393 @@
 
   <script type="module">
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      deleteDoc,
-      onSnapshot,
-      getDocs,
-      enableNetwork,
-      disableNetwork
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, enableNetwork } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const STORAGE_KEY = "mlw_attendance_db_v2";
+    const STORAGE_KEY = "mlw_attendance_db_v4";
     const FB_CONFIG_KEY = "mlw_firebase_config_v1";
+    const LOCK_KEY = "mlw_login_lock_v1";
+
+    const DEFAULT_FIREBASE_CONFIG = JSON.stringify({
+      apiKey: "AIzaSyD3g66jO_A0eStvwfZQfhlikF4bYWahKA4",
+      authDomain: "mlw-lighting-attendance.firebaseapp.com",
+      projectId: "mlw-lighting-attendance",
+      storageBucket: "mlw-lighting-attendance.firebasestorage.app",
+      messagingSenderId: "117490939623",
+      appId: "1:117490939623:web:ded6edc3466a63965f9442",
+      measurementId: "G-W88NFZZ1BQ"
+    }, null, 2);
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
 
     const DEFAULT_DB = {
-      adminCode: "1234",
-      adminPass: "admin123",
-      staffPass: "1111",
-      useStaffPassForAll: true,
+      adminCode: "1234", adminPassHash: "", staffPassHash: "", useStaffPassForAll: true,
       publicUrl: window.location.origin + window.location.pathname,
-      firebaseConfig: "",
-      qrInToken: "MLW-IN-2026",
-      qrOutToken: "MLW-OUT-2026",
+      firebaseConfig: DEFAULT_FIREBASE_CONFIG,
+      qrDay: "", qrInToken: "", qrOutToken: "",
       employees: [
-        { id: "1", name: "ياسين", code: "101", pass: "1111", salary: 6000, phone: "" },
-        { id: "2", name: "علي", code: "102", pass: "1111", salary: 6500, phone: "" },
-        { id: "3", name: "بدر", code: "103", pass: "1111", salary: 5500, phone: "" },
-        { id: "4", name: "عبدالرحمن", code: "104", pass: "1111", salary: 6000, phone: "" },
-        { id: "5", name: "محمد القطقاطي", code: "105", pass: "1111", salary: 6000, phone: "" },
-        { id: "6", name: "أبو ندا", code: "106", pass: "1111", salary: 7000, phone: "" },
-        { id: "7", name: "الحج", code: "107", pass: "1111", salary: 7500, phone: "" }
+        { id: "1", name: "ياسين", code: "101", passHash: "", salary: 6000, phone: "" },
+        { id: "2", name: "علي", code: "102", passHash: "", salary: 6500, phone: "" },
+        { id: "3", name: "بدر", code: "103", passHash: "", salary: 5500, phone: "" },
+        { id: "4", name: "عبدالرحمن", code: "104", passHash: "", salary: 6000, phone: "" },
+        { id: "5", name: "محمد القطقاطي", code: "105", passHash: "", salary: 6000, phone: "" },
+        { id: "6", name: "أبو ندا", code: "106", passHash: "", salary: 7000, phone: "" },
+        { id: "7", name: "الحج", code: "107", passHash: "", salary: 7500, phone: "" }
       ],
-      attendance: [],
-      advances: []
+      attendance: [], advances: []
     };
 
-    function installInlineManifest() {
-      const manifest = {
-        name: "عالم الإضاءة الحديثة — الحضور والرواتب",
-        short_name: "عالم الإضاءة",
-        display: "standalone",
-        background_color: "#0f1f3d",
-        theme_color: "#0f1f3d",
-        dir: "rtl",
-        lang: "ar"
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      const link = document.createElement("link");
-      link.rel = "manifest";
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
+    const escapeHtml = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const isoDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const compactDate = (d = new Date()) => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+    const cloneDefault = () => JSON.parse(JSON.stringify(DEFAULT_DB));
+
+    function ensureDailyQrTokens(syncCloud = false) {
+      const todayIso = isoDate();
+      const todayCompact = compactDate();
+      if (db.qrDay !== todayIso || !db.qrInToken || !db.qrOutToken) {
+        db.qrDay = todayIso;
+        db.qrInToken = `MLW-IN-${todayCompact}`;
+        db.qrOutToken = `MLW-OUT-${todayCompact}`;
+        saveLocalDB();
+        if (syncCloud) syncConfigCloud().catch(() => {});
+      }
     }
 
-    function escapeHtml(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function isoDate(d = new Date()) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function cloneDefault() {
-      return JSON.parse(JSON.stringify(DEFAULT_DB));
+    async function ensureDefaultHashes(t) {
+      if (!t.adminPassHash) t.adminPassHash = await sha256("admin123");
+      if (!t.staffPassHash) t.staffPassHash = await sha256("1111");
+      for (const e of t.employees || []) if (!e.passHash) e.passHash = t.staffPassHash;
+      return t;
     }
 
     function loadLocalDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("mlw_attendance_db_v1");
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefault();
-        const parsed = JSON.parse(raw);
-        const base = cloneDefault();
-        return {
-          ...base,
-          ...parsed,
-          adminCode: parsed.adminCode || parsed.adminPin || base.adminCode,
-          adminPass: parsed.adminPass || base.adminPass,
-          staffPass: parsed.staffPass || base.staffPass,
-          useStaffPassForAll: parsed.useStaffPassForAll !== undefined ? Boolean(parsed.useStaffPassForAll) : true,
-          employees: Array.isArray(parsed.employees) ? parsed.employees : base.employees,
-          attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
-          advances: Array.isArray(parsed.advances) ? parsed.advances : []
-        };
-      } catch {
-        return cloneDefault();
-      }
+        const p = JSON.parse(raw);
+        const b = cloneDefault();
+        return { ...b, ...p, employees: Array.isArray(p.employees)?p.employees:b.employees, attendance: Array.isArray(p.attendance)?p.attendance:[], advances: Array.isArray(p.advances)?p.advances:[] };
+      } catch { return cloneDefault(); }
     }
 
     let db = loadLocalDB();
-    let session = null;
-    let scanStream = null;
-    let scanTimer = null;
-    let fsDb = null;
-    let cloudConnected = false;
-    let unsubscribers = [];
+    let session = null, scanStream = null, scanTimer = null, fsDb = null, fbAuth = null, cloudConnected = false, unsubscribers = [];
 
-    function saveLocalDB() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
+    const saveLocalDB = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    const showMsg = (id, text, ok = true) => { const el = document.getElementById(id); if (el) el.innerHTML = `<div class="msg ${ok?"ok":"err"}">${escapeHtml(text)}</div>`; };
+    const getLock = () => { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || '{"fails":0,"until":0}'); } catch { return { fails:0, until:0 }; } };
+    const setLock = s => localStorage.setItem(LOCK_KEY, JSON.stringify(s));
+    const requireAdmin = () => session?.role === "admin" && Boolean(session.token);
 
-    function showMsg(elId, text, ok = true) {
-      const el = document.getElementById(elId);
-      if (el) el.innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${escapeHtml(text)}</div>`;
-    }
-
-    function cleanupListeners() {
-      unsubscribers.forEach(fn => { try { fn(); } catch {} });
-      unsubscribers = [];
-    }
-
-    function parseFirebaseConfig(raw) {
-      if (!raw || !raw.trim()) return null;
-      const cfg = JSON.parse(raw.trim());
-      if (!cfg.apiKey || !cfg.projectId) {
-        throw new Error("يجب أن يحتوي ملف إعدادات Firebase على apiKey و projectId.");
+    function drawFallbackMatrix(box, text) {
+      const canvas = document.createElement("canvas"); canvas.width = canvas.height = 180;
+      const ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,180,180);
+      let h = 2166136261; for (let i=0;i<text.length;i++){ h ^= text.charCodeAt(i); h = Math.imul(h,16777619); }
+      const size = 21, cell = Math.floor(164/size), off = Math.floor((180-cell*size)/2);
+      ctx.fillStyle = "#0f1f3d";
+      for (let r=0;r<size;r++) for (let c=0;c<size;c++){
+        const f = (r<7&&c<7)||(r<7&&c>=size-7)||(r>=size-7&&c<7);
+        const dark = f ? ((r%7===0||r%7===6||c%7===0||c%7===6)||(r%7>=2&&r%7<=4&&c%7>=2&&c%7<=4)) : (((h>>>((r*size+c)%31))^(r*13+c*7))&1)===1;
+        if (dark) ctx.fillRect(off+c*cell, off+r*cell, cell, cell);
       }
-      return cfg;
+      box.innerHTML = ""; box.appendChild(canvas);
     }
 
-    async function connectFirestore(rawConfig, silent = false) {
-      cleanupListeners();
-      cloudConnected = false;
-      fsDb = null;
-
-      if (!rawConfig || !rawConfig.trim()) {
-        renderSessionBadge();
-        return;
+    async function renderQrIntoBox(boxId, text) {
+      const box = document.getElementById(boxId); if (!box) return;
+      const val = String(text || "MLW-2026");
+      if (window.QRCode?.toDataURL) {
+        try {
+          const url = await QRCode.toDataURL(val, { width: 180, margin: 1, errorCorrectionLevel: "M" });
+          box.innerHTML = `<img src="${url}" alt="QR" style="width:180px;height:180px;display:block" />`;
+          return;
+        } catch {}
       }
+      const img = document.createElement("img");
+      img.alt = "QR";
+      img.style.cssText = "width:180px;height:180px;display:block";
+      img.onerror = () => drawFallbackMatrix(box, val);
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(val)}`;
+      box.innerHTML = ""; box.appendChild(img);
+    }
 
+    function renderQrCards() {
+      ensureDailyQrTokens(false);
+      document.getElementById("qrCheckInCode").textContent = db.qrInToken;
+      document.getElementById("qrCheckOutCode").textContent = db.qrOutToken;
+      renderQrIntoBox("qrCheckInBox", db.qrInToken);
+      renderQrIntoBox("qrCheckOutBox", db.qrOutToken);
+      const url = db.publicUrl || window.location.href;
+      document.getElementById("qrAppCaption").textContent = url;
+      renderQrIntoBox("qrAppBox", url);
+    }
+
+    function cleanupListeners() { unsubscribers.forEach(fn => { try { fn(); } catch {} }); unsubscribers = []; }
+
+    async function initFirebase(rawConfig, authEmail = "", authPass = "", silent = false) {
+      cleanupListeners(); cloudConnected = false; fsDb = null; fbAuth = null;
+      if (!rawConfig?.trim()) { renderSessionBadge(); return; }
       let cfg;
-      try {
-        cfg = parseFirebaseConfig(rawConfig);
-      } catch (err) {
-        if (!silent) showMsg("settingsMsg", err.message || "صيغة Firebase غير صحيحة.", false);
-        renderSessionBadge();
-        return;
-      }
+      try { cfg = JSON.parse(rawConfig.trim()); if (!cfg.apiKey || !cfg.projectId) throw new Error("JSON ناقص"); }
+      catch (e) { if (!silent) showMsg("settingsMsg", e.message, false); renderSessionBadge(); return; }
 
       try {
-        for (const app of getApps()) {
-          await deleteApp(app);
-        }
+        for (const app of getApps()) await deleteApp(app);
         const app = initializeApp(cfg, "mlw-cloud");
+        fbAuth = getAuth(app);
         fsDb = getFirestore(app);
         await enableNetwork(fsDb).catch(() => {});
 
-        const [empSnap, attSnap, advSnap] = await Promise.all([
-          getDocs(collection(fsDb, "employees")),
-          getDocs(collection(fsDb, "attendance")),
-          getDocs(collection(fsDb, "advances"))
-        ]);
-
-        if (empSnap.empty && attSnap.empty && advSnap.empty) {
-          await pushAllLocalToCloud();
+        if (authEmail && authPass) {
+          await signInWithEmailAndPassword(fbAuth, authEmail.trim(), authPass);
         }
 
-        unsubscribers.push(
-          onSnapshot(doc(fsDb, "config", "app"), snap => {
-            if (!snap.exists()) return;
-            const c = snap.data();
-            db.adminCode = c.adminCode || db.adminCode;
-            db.adminPass = c.adminPass || db.adminPass;
-            db.staffPass = c.staffPass || db.staffPass;
-            db.useStaffPassForAll = c.useStaffPassForAll !== undefined ? Boolean(c.useStaffPassForAll) : db.useStaffPassForAll;
-            db.publicUrl = c.publicUrl ?? db.publicUrl;
-            db.qrInToken = c.qrInToken || db.qrInToken;
-            db.qrOutToken = c.qrOutToken || db.qrOutToken;
-            saveLocalDB();
-            renderApp();
-          }),
-          onSnapshot(collection(fsDb, "employees"), snap => {
-            db.employees = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            saveLocalDB();
-            renderApp();
-          }),
-          onSnapshot(collection(fsDb, "attendance"), snap => {
-            db.attendance = snap.docs
-              .map(d => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (b.ts || 0) - (a.ts || 0));
-            saveLocalDB();
-            renderApp();
-          }),
-          onSnapshot(collection(fsDb, "advances"), snap => {
-            db.advances = snap.docs
-              .map(d => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => String(b.id || "").localeCompare(String(a.id || "")));
-            saveLocalDB();
-            renderApp();
-          })
-        );
+        if (fbAuth.currentUser) {
+          const [empSnap, attSnap, advSnap] = await Promise.all([
+            getDocs(collection(fsDb, "employees")), getDocs(collection(fsDb, "attendance")), getDocs(collection(fsDb, "advances"))
+          ]);
+          if (empSnap.empty && attSnap.empty && advSnap.empty) await pushAllLocalToCloud();
 
-        cloudConnected = true;
+          unsubscribers.push(
+            onSnapshot(doc(fsDb, "config", "app"), snap => {
+              if (!snap.exists()) return;
+              const c = snap.data();
+              db.adminCode = c.adminCode || db.adminCode;
+              if (c.adminPassHash) db.adminPassHash = c.adminPassHash;
+              if (c.staffPassHash) db.staffPassHash = c.staffPassHash;
+              db.useStaffPassForAll = c.useStaffPassForAll ?? db.useStaffPassForAll;
+              db.publicUrl = c.publicUrl ?? db.publicUrl;
+              if (c.qrDay === isoDate()) {
+                db.qrDay = c.qrDay;
+                db.qrInToken = c.qrInToken || db.qrInToken;
+                db.qrOutToken = c.qrOutToken || db.qrOutToken;
+              }
+              ensureDailyQrTokens(false);
+              saveLocalDB(); renderApp();
+            }),
+            onSnapshot(collection(fsDb, "employees"), snap => { db.employees = snap.docs.map(d => ({ id:d.id, ...d.data() })); saveLocalDB(); renderApp(); }),
+            onSnapshot(collection(fsDb, "attendance"), snap => { db.attendance = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b)=>(b.ts||0)-(a.ts||0)); saveLocalDB(); renderApp(); }),
+            onSnapshot(collection(fsDb, "advances"), snap => { db.advances = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b)=>String(b.id||"").localeCompare(String(a.id||""))); saveLocalDB(); renderApp(); })
+          );
+          cloudConnected = true;
+          if (!silent) showMsg("settingsMsg", "تم الاتصال بـ Firestore وتفعيل المزامنة المباشرة.");
+        }
         renderSessionBadge();
-        if (!silent) showMsg("settingsMsg", "تم الاتصال بـ Firebase Firestore وتفعيل المزامنة المباشرة.");
-      } catch (err) {
-        cloudConnected = false;
-        renderSessionBadge();
-        if (!silent) showMsg("settingsMsg", "تعذر الاتصال بـ Firestore: " + (err.message || ""), false);
+      } catch (e) {
+        cloudConnected = false; renderSessionBadge();
+        if (!silent) showMsg("loginMsg", "تعذر تسجيل دخول Firebase Auth: " + (e.message || ""), false);
       }
     }
 
     async function pushAllLocalToCloud() {
-      if (!fsDb) return;
+      if (!fsDb || !fbAuth?.currentUser) return;
+      ensureDailyQrTokens(false);
       await setDoc(doc(fsDb, "config", "app"), {
-        adminCode: db.adminCode,
-        adminPass: db.adminPass,
-        staffPass: db.staffPass,
-        useStaffPassForAll: db.useStaffPassForAll,
-        publicUrl: db.publicUrl || "",
-        qrInToken: db.qrInToken,
-        qrOutToken: db.qrOutToken
+        adminCode: db.adminCode, adminPassHash: db.adminPassHash, staffPassHash: db.staffPassHash,
+        useStaffPassForAll: db.useStaffPassForAll, publicUrl: db.publicUrl || "",
+        qrDay: db.qrDay, qrInToken: db.qrInToken, qrOutToken: db.qrOutToken
       }, { merge: true });
-
-      for (const emp of db.employees) {
-        await setDoc(doc(fsDb, "employees", String(emp.id)), emp, { merge: true });
-      }
-      for (const att of db.attendance) {
-        await setDoc(doc(fsDb, "attendance", String(att.id)), att, { merge: true });
-      }
-      for (const adv of db.advances) {
-        await setDoc(doc(fsDb, "advances", String(adv.id)), adv, { merge: true });
-      }
+      for (const e of db.employees) await setDoc(doc(fsDb, "employees", String(e.id)), e, { merge: true });
+      for (const a of db.attendance) await setDoc(doc(fsDb, "attendance", String(a.id)), a, { merge: true });
+      for (const v of db.advances) await setDoc(doc(fsDb, "advances", String(v.id)), v, { merge: true });
     }
 
     async function syncConfigCloud() {
       saveLocalDB();
-      if (fsDb) {
+      if (fsDb && fbAuth?.currentUser) {
         await setDoc(doc(fsDb, "config", "app"), {
-          adminCode: db.adminCode,
-          adminPass: db.adminPass,
-          staffPass: db.staffPass,
-          useStaffPassForAll: db.useStaffPassForAll,
-          publicUrl: db.publicUrl || "",
-          qrInToken: db.qrInToken,
-          qrOutToken: db.qrOutToken
+          adminCode: db.adminCode, adminPassHash: db.adminPassHash, staffPassHash: db.staffPassHash,
+          useStaffPassForAll: db.useStaffPassForAll, publicUrl: db.publicUrl || "",
+          qrDay: db.qrDay, qrInToken: db.qrInToken, qrOutToken: db.qrOutToken
         }, { merge: true });
       }
     }
 
-    async function upsertEmployeeCloud(emp) {
-      saveLocalDB();
-      if (fsDb) await setDoc(doc(fsDb, "employees", String(emp.id)), emp, { merge: true });
-    }
-
-    async function removeEmployeeCloud(id) {
-      saveLocalDB();
-      if (fsDb) await deleteDoc(doc(fsDb, "employees", String(id)));
-    }
-
-    async function upsertAttendanceCloud(att) {
-      saveLocalDB();
-      if (fsDb) await setDoc(doc(fsDb, "attendance", String(att.id)), att, { merge: true });
-    }
-
-    async function removeAttendanceCloud(id) {
-      saveLocalDB();
-      if (fsDb) await deleteDoc(doc(fsDb, "attendance", String(id)));
-    }
-
-    async function upsertAdvanceCloud(adv) {
-      saveLocalDB();
-      if (fsDb) await setDoc(doc(fsDb, "advances", String(adv.id)), adv, { merge: true });
-    }
-
-    async function removeAdvanceCloud(id) {
-      saveLocalDB();
-      if (fsDb) await deleteDoc(doc(fsDb, "advances", String(id)));
-    }
-
     function renderSessionBadge() {
-      const statusBadge = cloudConnected
-        ? `<span class="pill live">Firestore مباشر</span>`
-        : `<span class="pill local">محلي (localStorage)</span>`;
-      const roleBadge = session
-        ? `<span class="pill">${session.role === "admin" ? "وضع الأدمن" : "وضع موظف"}</span>`
-        : "";
-      document.getElementById("sessionBar").innerHTML = statusBadge + roleBadge;
+      const s = cloudConnected ? `<span class="pill live">Firestore مباشر</span>` : `<span class="pill local">محلي</span>`;
+      const r = session ? `<span class="pill">${session.role === "admin" ? "وضع الأدمن" : "وضع موظف"}</span>` : "";
+      document.getElementById("sessionBar").innerHTML = s + r;
     }
 
-    function verifyEmployeePassword(emp, pass) {
-      if (db.useStaffPassForAll) {
-        return pass === db.staffPass;
-      }
-      return pass === emp.pass || pass === db.staffPass;
-    }
-
-    function login() {
+    async function login() {
+      const lock = getLock();
+      if (lock.until && Date.now() < lock.until) return showMsg("loginMsg", `تم القفل مؤقتاً (${Math.ceil((lock.until-Date.now())/1000)} ث).`, false);
       const code = document.getElementById("loginCode").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
       if (!code || !pass) return showMsg("loginMsg", "أدخل الكود وكلمة المرور.", false);
+      const passHash = await sha256(pass);
 
-      if (code === db.adminCode) {
-        if (pass === db.adminPass) {
-          session = { role: "admin" };
-          document.getElementById("loginPass").value = "";
-          renderApp();
-          return;
+      if (code === db.adminCode && passHash === db.adminPassHash) {
+        const authEmail = document.getElementById("authEmail").value.trim();
+        const authPass = document.getElementById("authPass").value.trim();
+        if (!authEmail || !authPass) {
+          document.getElementById("adminAuthBox").classList.remove("hidden");
+          return showMsg("loginMsg", "أدخل بيانات حساب Firebase Auth للأدمن لتفعيل المزامنة الآمنة.", false);
         }
-        return showMsg("loginMsg", "كلمة سر الأدمن غير صحيحة.", false);
+        await initFirebase(db.firebaseConfig || localStorage.getItem(FB_CONFIG_KEY) || DEFAULT_FIREBASE_CONFIG, authEmail, authPass, false);
+        if (!fbAuth?.currentUser) return;
+        setLock({ fails: 0, until: 0 });
+        session = { role: "admin", token: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) };
+        document.getElementById("loginPass").value = ""; document.getElementById("authPass").value = "";
+        renderApp(); return;
       }
 
       const emp = db.employees.find(e => e.code === code);
-      if (emp && verifyEmployeePassword(emp, pass)) {
+      const okEmp = emp && (db.useStaffPassForAll ? passHash === db.staffPassHash : (passHash === emp.passHash || passHash === db.staffPassHash));
+      if (okEmp) {
+        setLock({ fails: 0, until: 0 });
         session = { role: "employee", empId: emp.id };
         document.getElementById("loginPass").value = "";
-        renderApp();
-        return;
+        renderApp(); return;
       }
-      showMsg("loginMsg", "الكود أو كلمة مرور الموظفين غير صحيحة.", false);
+
+      const fails = (lock.fails || 0) + 1;
+      setLock({ fails: fails >= 5 ? 0 : fails, until: fails >= 5 ? Date.now() + 180000 : 0 });
+      showMsg("loginMsg", fails >= 5 ? "تم قفل الدخول 3 دقائق." : "الكود أو كلمة المرور غير صحيحة.", false);
     }
 
-    function logout() {
-      toggleQrScanner(false);
-      session = null;
-      renderApp();
+    async function logout() {
+      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+      scanStream?.getTracks().forEach(t => t.stop()); scanStream = null;
+      if (fbAuth?.currentUser) await signOut(fbAuth).catch(() => {});
+      cleanupListeners(); cloudConnected = false; session = null; renderApp();
     }
 
     async function recordAttendance(type, targetEmpId = null, method = "يدوي") {
-      const empId = targetEmpId || session?.empId;
-      const emp = db.employees.find(e => e.id === empId);
+      const emp = db.employees.find(e => e.id === (targetEmpId || session?.empId));
       if (!emp) return;
-
-      const last = db.attendance.find(a => a.empId === emp.id && a.type === type);
-      if (last && Date.now() - (last.ts || 0) < 3 * 60 * 1000 && method !== "أدمن") {
-        showMsg("empMsg", `تم تسجيل ${type} بالفعل منذ قليل.`, false);
-        return;
-      }
-
       const now = new Date();
-      const entry = {
-        id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        ts: Date.now(),
-        isoDate: isoDate(now),
-        empId: emp.id,
-        name: emp.name,
-        code: emp.code,
-        type,
-        method,
-        date: now.toLocaleDateString("ar-EG"),
-        time: now.toLocaleTimeString("ar-EG")
-      };
-
-      db.attendance.unshift(entry);
-      await upsertAttendanceCloud(entry);
-
-      if (session?.role === "employee") {
-        showMsg("empMsg", `تم تسجيل ${type} (${method}) الساعة ${now.toLocaleTimeString("ar-EG")}`);
-        renderEmployeePortal();
-      } else {
-        renderAdmin();
-      }
-    }
-
-    function adminAddAttendance() {
-      recordAttendance(document.getElementById("attType").value, document.getElementById("attEmpSelect").value, "أدمن");
-    }
-
-    async function deleteAttendance(id) {
-      db.attendance = db.attendance.filter(a => a.id !== id);
-      await removeAttendanceCloud(id);
-      renderAdmin();
-    }
-
-    async function toggleQrScanner(forceState = null) {
-      const box = document.getElementById("qrScanBox");
-      const shouldOpen = forceState !== null ? forceState : box.classList.contains("hidden");
-      if (!shouldOpen) {
-        box.classList.add("hidden");
-        if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
-        scanStream?.getTracks().forEach(t => t.stop());
-        scanStream = null;
-        return;
-      }
-      box.classList.remove("hidden");
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showMsg("empMsg", "الكاميرا غير مدعومة في هذا المتصفح؛ استخدم خانة إدخال الرمز.", false);
-        return;
-      }
-      try {
-        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        const video = document.getElementById("qrVideo");
-        video.srcObject = scanStream;
-        await video.play();
-        if ("BarcodeDetector" in window) {
-          const detector = new BarcodeDetector({ formats: ["qr_code"] });
-          scanTimer = setInterval(async () => {
-            try {
-              const codes = await detector.detect(video);
-              if (codes.length) handleQrPayload(codes[0].rawValue.trim());
-            } catch {}
-          }, 600);
-        } else {
-          showMsg("empMsg", "متصفحك لا يدعم قراءة QR تلقائياً؛ الصق الرمز يدوياً.", false);
-        }
-      } catch {
-        showMsg("empMsg", "تعذر فتح الكاميرا؛ تأكد من الصلاحية أو استخدم الرمز اليدوي.", false);
-      }
-    }
-
-    function handleQrPayload(raw) {
-      if (raw === db.qrInToken) {
-        toggleQrScanner(false);
-        recordAttendance("حضور", null, "QR");
-      } else if (raw === db.qrOutToken) {
-        toggleQrScanner(false);
-        recordAttendance("انصراف", null, "QR");
-      } else {
-        showMsg("empMsg", "رمز QR غير مطابق لرموز المحل الحالية.", false);
-      }
-    }
-
-    function applyManualQr() {
-      const val = document.getElementById("manualQrInput").value.trim();
-      if (!val) return;
-      handleQrPayload(val);
-      document.getElementById("manualQrInput").value = "";
-    }
-
-    async function rotateQrTokens() {
-      const suffix = Math.floor(1000 + Math.random() * 9000);
-      db.qrInToken = `MLW-IN-${suffix}`;
-      db.qrOutToken = `MLW-OUT-${suffix}`;
-      await syncConfigCloud();
-      renderQrCards();
-    }
-
-    async function renderQrToCanvas(canvasId, text) {
-      const canvas = document.getElementById(canvasId);
-      if (canvas && window.QRCode?.toCanvas) {
-        try { await QRCode.toCanvas(canvas, text || " ", { width: 180, margin: 1 }); } catch {}
-      }
-    }
-
-    function renderQrCards() {
-      document.getElementById("qrCheckInCode").textContent = db.qrInToken;
-      document.getElementById("qrCheckOutCode").textContent = db.qrOutToken;
-      renderQrToCanvas("qrCheckInCanvas", db.qrInToken);
-      renderQrToCanvas("qrCheckOutCanvas", db.qrOutToken);
-      const url = db.publicUrl || window.location.href;
-      document.getElementById("qrAppCaption").textContent = url;
-      renderQrToCanvas("qrAppCanvas", url);
+      const entry = { id: Date.now()+"-"+Math.random().toString(36).slice(2,6), ts: Date.now(), isoDate: isoDate(now), empId: emp.id, name: emp.name, code: emp.code, type, method, date: now.toLocaleDateString("ar-EG"), time: now.toLocaleTimeString("ar-EG") };
+      db.attendance.unshift(entry); saveLocalDB();
+      if (fsDb && fbAuth?.currentUser) await setDoc(doc(fsDb, "attendance", entry.id), entry, { merge: true });
+      if (session?.role === "employee") { showMsg("empMsg", `تم تسجيل ${type} (${method})`); renderEmployeePortal(); } else renderAdmin();
     }
 
     async function addEmployee() {
-      const name = document.getElementById("empName").value.trim();
-      const code = document.getElementById("empCode").value.trim();
-      const pass = document.getElementById("empPass").value.trim() || db.staffPass;
-      const salary = Math.max(0, Number(document.getElementById("empSalary").value || 0));
+      if (!requireAdmin()) return;
+      const name = document.getElementById("empName").value.trim(), code = document.getElementById("empCode").value.trim();
+      const passRaw = document.getElementById("empPass").value.trim(), salary = Math.max(0, Number(document.getElementById("empSalary").value || 0));
       const phone = document.getElementById("empPhone").value.trim();
       if (!name || !code) return alert("أدخل الاسم والكود.");
-      if (db.employees.some(e => e.code === code) || code === db.adminCode) return alert("الكود مستخدم بالفعل.");
-      const emp = { id: String(Date.now()), name, code, pass, salary, phone };
-      db.employees.push(emp);
-      await upsertEmployeeCloud(emp);
-      ["empName", "empCode", "empPass", "empSalary", "empPhone"].forEach(id => document.getElementById(id).value = "");
+      const emp = { id: String(Date.now()), name, code, passHash: passRaw ? await sha256(passRaw) : db.staffPassHash, salary, phone };
+      db.employees.push(emp); saveLocalDB();
+      if (fsDb && fbAuth?.currentUser) await setDoc(doc(fsDb, "employees", emp.id), emp, { merge: true });
+      ["empName","empCode","empPass","empSalary","empPhone"].forEach(id => document.getElementById(id).value = "");
       renderAdmin();
-    }
-
-    async function changeEmployeePass(id) {
-      const emp = db.employees.find(e => e.id === id);
-      if (!emp) return;
-      const nextPass = prompt(`كلمة المرور الفردية لـ ${emp.name}:`, emp.pass);
-      if (!nextPass || !nextPass.trim()) return;
-      emp.pass = nextPass.trim();
-      await upsertEmployeeCloud(emp);
-      renderAdmin();
-    }
-
-    async function editEmployeeSalary(id) {
-      const emp = db.employees.find(e => e.id === id);
-      if (!emp) return;
-      const nextSal = prompt(`الراتب الشهري لـ ${emp.name}:`, emp.salary);
-      if (nextSal === null) return;
-      const parsed = Number(nextSal);
-      if (Number.isNaN(parsed) || parsed < 0) return alert("أدخل راتباً صحيحاً.");
-      emp.salary = parsed;
-      await upsertEmployeeCloud(emp);
-      renderAdmin();
-    }
-
-    async function deleteEmployee(id) {
-      if (!confirm("حذف الموظف؟ (ستبقى سجلات السلف والحضور السابقة)")) return;
-      db.employees = db.employees.filter(e => e.id !== id);
-      await removeEmployeeCloud(id);
-      renderAdmin();
-    }
-
-    function buildInviteText(emp = null) {
-      const url = db.publicUrl || window.location.href;
-      if (emp) {
-        const passToShow = db.useStaffPassForAll ? db.staffPass : (emp.pass || db.staffPass);
-        return `السلام عليكم ${emp.name}،\nرابط نظام الحضور (عالم الإضاءة الحديثة):\n${url}\nالكود: ${emp.code}\nكلمة سر الموظفين: ${passToShow}`;
-      }
-      return `السلام عليكم،\nرابط نظام الحضور (عالم الإضاءة الحديثة):\n${url}\nكلمة سر الموظفين: ${db.staffPass}\nافتحه من Chrome وأضفه للشاشة الرئيسية.`;
-    }
-
-    function sendEmployeeWhatsApp(id) {
-      const emp = db.employees.find(e => e.id === id);
-      if (!emp) return;
-      const text = encodeURIComponent(buildInviteText(emp));
-      const phone = (emp.phone || "").replace(/\D/g, "");
-      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, "_blank");
-    }
-
-    function shareGroupWhatsApp() {
-      window.open(`https://wa.me/?text=${encodeURIComponent(buildInviteText())}`, "_blank");
-    }
-
-    function copyPublicUrl() {
-      const url = document.getElementById("publicUrlInput").value.trim() || window.location.href;
-      navigator.clipboard?.writeText(url);
-      showMsg("settingsMsg", "تم نسخ رابط التطبيق.");
-    }
-
-    function copyAllCredentials() {
-      const lines = db.employees.map(e => {
-        const p = db.useStaffPassForAll ? db.staffPass : (e.pass || db.staffPass);
-        return `${e.name} | كود: ${e.code} | باسورد: ${p} | راتب: ${e.salary}`;
-      });
-      navigator.clipboard?.writeText(lines.join("\n"));
-      alert("تم نسخ بيانات دخول الموظفين.");
     }
 
     async function addAdvance() {
-      const empId = document.getElementById("advEmpSelect").value;
-      const amount = Number(document.getElementById("advAmount").value || 0);
-      const note = document.getElementById("advNote").value.trim();
-      const emp = db.employees.find(e => e.id === empId);
-      if (!emp || amount <= 0) return alert("اختر الموظف وأدخل مبلغاً صحيحاً.");
-      const now = new Date();
-      const adv = {
-        id: String(Date.now()),
-        empId,
-        name: emp.name,
-        amount,
-        note,
-        isoDate: isoDate(now),
-        date: now.toLocaleDateString("ar-EG")
-      };
-      db.advances.unshift(adv);
-      await upsertAdvanceCloud(adv);
-      document.getElementById("advAmount").value = "";
-      document.getElementById("advNote").value = "";
+      if (!requireAdmin()) return;
+      const empId = document.getElementById("advEmpSelect").value, amount = Number(document.getElementById("advAmount").value || 0);
+      const note = document.getElementById("advNote").value.trim(), emp = db.employees.find(e => e.id === empId);
+      if (!emp || amount <= 0) return alert("اختر الموظف ومبلغاً صحيحاً.");
+      const now = new Date(), adv = { id: String(Date.now()), empId, name: emp.name, amount, note, isoDate: isoDate(now), date: now.toLocaleDateString("ar-EG") };
+      db.advances.unshift(adv); saveLocalDB();
+      if (fsDb && fbAuth?.currentUser) await setDoc(doc(fsDb, "advances", adv.id), adv, { merge: true });
+      document.getElementById("advAmount").value = ""; document.getElementById("advNote").value = "";
       renderAdmin();
-    }
-
-    async function deleteAdvance(id) {
-      db.advances = db.advances.filter(a => a.id !== id);
-      await removeAdvanceCloud(id);
-      renderAdmin();
-    }
-
-    function openReceipt(html) {
-      document.getElementById("receiptContent").innerHTML = html;
-      document.getElementById("receiptModal").classList.remove("hidden");
-    }
-
-    function printPayrollReceipt(empId) {
-      const emp = db.employees.find(e => e.id === empId);
-      if (!emp) return;
-      const adv = db.advances.filter(x => x.empId === emp.id).reduce((s, x) => s + Number(x.amount || 0), 0);
-      openReceipt(`
-        <div class="receipt-line"><span>إيصال راتب</span><span>${escapeHtml(isoDate())}</span></div>
-        <div class="receipt-line"><span>الموظف</span><strong>${escapeHtml(emp.name)} (${escapeHtml(emp.code)})</strong></div>
-        <div class="receipt-line"><span>الراتب الأساسي</span><span>${escapeHtml(emp.salary)}</span></div>
-        <div class="receipt-line"><span>إجمالي السلف</span><span>${escapeHtml(adv)}</span></div>
-        <div class="receipt-total"><span>الصافي المستحق</span><span>${escapeHtml(emp.salary - adv)}</span></div>
-      `);
-    }
-
-    function printAdvanceReceipt(advId) {
-      const adv = db.advances.find(a => a.id === advId);
-      if (!adv) return;
-      openReceipt(`
-        <div class="receipt-line"><span>إيصال سلفة</span><span>${escapeHtml(adv.date)}</span></div>
-        <div class="receipt-line"><span>الموظف</span><strong>${escapeHtml(adv.name)}</strong></div>
-        <div class="receipt-line"><span>ملاحظة</span><span>${escapeHtml(adv.note || "-")}</span></div>
-        <div class="receipt-total"><span>قيمة السلفة</span><span>${escapeHtml(adv.amount)}</span></div>
-      `);
-    }
-
-    async function saveAdminCredentials() {
-      const nextCode = document.getElementById("adminCodeInput").value.trim();
-      const nextAdminPass = document.getElementById("adminPassInput").value.trim();
-      const nextStaffPass = document.getElementById("staffPassInput").value.trim();
-      const useForAll = document.getElementById("useStaffPassForAllInput").checked;
-
-      if (!nextCode) return showMsg("settingsMsg", "كود الأدمن مطلوب.", false);
-      db.adminCode = nextCode;
-      if (nextAdminPass) db.adminPass = nextAdminPass;
-      if (nextStaffPass) db.staffPass = nextStaffPass;
-      db.useStaffPassForAll = useForAll;
-
-      document.getElementById("adminPassInput").value = "";
-      document.getElementById("staffPassInput").value = "";
-      await syncConfigCloud();
-      renderAdmin();
-      showMsg("settingsMsg", "تم حفظ كلمة سر الأدمن وكلمة سر الموظفين بشكل مستقل.");
-    }
-
-    async function savePublicUrl() {
-      db.publicUrl = document.getElementById("publicUrlInput").value.trim();
-      await syncConfigCloud();
-      renderQrCards();
-      showMsg("settingsMsg", "تم حفظ رابط النشر وتحديث QR.");
-    }
-
-    async function saveFirebaseConfig() {
-      const raw = document.getElementById("firebaseConfigInput").value.trim();
-      if (raw) {
-        try { parseFirebaseConfig(raw); } catch (err) { return showMsg("settingsMsg", err.message, false); }
-      }
-      db.firebaseConfig = raw;
-      localStorage.setItem(FB_CONFIG_KEY, raw);
-      saveLocalDB();
-      await connectFirestore(raw, false);
-    }
-
-    async function syncNow() {
-      if (!fsDb) return showMsg("settingsMsg", "أدخل إعدادات Firebase واحفظها أولاً.", false);
-      await pushAllLocalToCloud();
-      showMsg("settingsMsg", "تمت مزامنة البيانات مع Firestore.");
-    }
-
-    function downloadBackup() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `backup-lighting-${isoDate()}.json`;
-      a.click();
-    }
-
-    function restoreBackup(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed || typeof parsed !== "object") throw new Error();
-          db = {
-            ...cloneDefault(),
-            ...parsed,
-            employees: Array.isArray(parsed.employees) ? parsed.employees : [],
-            attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
-            advances: Array.isArray(parsed.advances) ? parsed.advances : []
-          };
-          saveLocalDB();
-          if (fsDb) await pushAllLocalToCloud();
-          renderApp();
-          showMsg("settingsMsg", "تمت استعادة النسخة الاحتياطية.");
-        } catch {
-          showMsg("settingsMsg", "ملف JSON غير صالح.", false);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function downloadCSV(filename, headers, rows) {
-      const BOM = "\uFEFF";
-      const csv = BOM + [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-    }
-
-    function exportAttendanceCSV() {
-      downloadCSV("attendance.csv", ["الموظف", "الكود", "النوع", "التاريخ", "الوقت", "الطريقة"],
-        db.attendance.map(a => [a.name, a.code, a.type, a.date, a.time, a.method || "يدوي"]));
-    }
-
-    function exportPayrollCSV() {
-      const rows = db.employees.map(e => {
-        const adv = db.advances.filter(x => x.empId === e.id).reduce((s, x) => s + Number(x.amount || 0), 0);
-        return [e.name, e.code, e.salary, adv, e.salary - adv];
-      });
-      downloadCSV("payroll.csv", ["الموظف", "الكود", "الراتب", "السلف", "الصافي"], rows);
-    }
-
-    function switchTab(name) {
-      document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-      document.querySelectorAll(".admin-tab").forEach(el => el.classList.toggle("hidden", el.id !== "tab-" + name));
-      if (name === "qr" || name === "settings") renderQrCards();
     }
 
     function renderEmployeePortal() {
-      const emp = db.employees.find(e => e.id === session.empId);
-      if (!emp) return logout();
+      const emp = db.employees.find(e => e.id === session.empId); if (!emp) return logout();
       document.getElementById("empTitle").textContent = `مرحباً ${emp.name}`;
       document.getElementById("empMeta").textContent = `الكود: ${emp.code} | الراتب: ${emp.salary}`;
-      const logs = db.attendance.filter(a => a.empId === emp.id);
-      document.getElementById("empLogsBody").innerHTML = logs.map(l =>
-        `<tr><td>${escapeHtml(l.date)}</td><td>${escapeHtml(l.type)}</td><td>${escapeHtml(l.time)}</td><td><span class="pill">${escapeHtml(l.method || "يدوي")}</span></td></tr>`
-      ).join("") || `<tr><td colspan="4">لا توجد سجلات</td></tr>`;
-      const advs = db.advances.filter(a => a.empId === emp.id);
-      document.getElementById("empAdvancesBody").innerHTML = advs.map(a =>
-        `<tr><td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.amount)}</td><td>${escapeHtml(a.note || "-")}</td></tr>`
-      ).join("") || `<tr><td colspan="3">لا توجد سلف</td></tr>`;
+      document.getElementById("empLogsBody").innerHTML = db.attendance.filter(a => a.empId === emp.id).map(l => `<tr><td>${escapeHtml(l.date)}</td><td>${escapeHtml(l.type)}</td><td>${escapeHtml(l.time)}</td><td>${escapeHtml(l.method)}</td></tr>`).join("") || `<tr><td colspan="4">لا توجد سجلات</td></tr>`;
+      document.getElementById("empAdvancesBody").innerHTML = db.advances.filter(a => a.empId === emp.id).map(a => `<tr><td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.amount)}</td><td>${escapeHtml(a.note||"-")}</td></tr>`).join("") || `<tr><td colspan="3">لا توجد سلف</td></tr>`;
     }
 
     function renderAdmin() {
-      const todayIso = isoDate();
-      const todayAr = new Date().toLocaleDateString("ar-EG");
-      const presentToday = new Set(
-        db.attendance
-          .filter(a => (a.isoDate ? a.isoDate === todayIso : a.date === todayAr) && a.type === "حضور")
-          .map(a => a.empId)
-      ).size;
-      const totalAdvances = db.advances.reduce((s, a) => s + Number(a.amount || 0), 0);
-      const totalSalaries = db.employees.reduce((s, e) => s + Number(e.salary || 0), 0);
-
-      document.getElementById("kpiRow").innerHTML = `
-        <div class="kpi"><small>الموظفون</small><strong>${db.employees.length}</strong></div>
-        <div class="kpi"><small>حاضر اليوم</small><strong>${presentToday}</strong></div>
-        <div class="kpi"><small>إجمالي السلف</small><strong>${totalAdvances}</strong></div>
-        <div class="kpi"><small>صافي الرواتب</small><strong>${totalSalaries - totalAdvances}</strong></div>
-      `;
-
+      if (!requireAdmin()) return;
+      const todayIso = isoDate(), presentToday = new Set(db.attendance.filter(a => a.isoDate === todayIso && a.type === "حضور").map(a => a.empId)).size;
+      const totalAdvances = db.advances.reduce((s,a)=>s+Number(a.amount||0),0), totalSalaries = db.employees.reduce((s,e)=>s+Number(e.salary||0),0);
+      document.getElementById("kpiRow").innerHTML = `<div class="kpi"><small>الموظفون</small><strong>${db.employees.length}</strong></div><div class="kpi"><small>حاضر اليوم</small><strong>${presentToday}</strong></div><div class="kpi"><small>إجمالي السلف</small><strong>${totalAdvances}</strong></div><div class="kpi"><small>صافي الرواتب</small><strong>${totalSalaries-totalAdvances}</strong></div>`;
       const opts = db.employees.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.code)})</option>`).join("");
-      document.getElementById("attEmpSelect").innerHTML = opts;
-      document.getElementById("advEmpSelect").innerHTML = opts;
-
-      document.getElementById("adminAttBody").innerHTML = db.attendance.map(a =>
-        `<tr>
-          <td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.code)}</td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.date)} — ${escapeHtml(a.time)}</td>
-          <td><span class="pill">${escapeHtml(a.method || "يدوي")}</span></td>
-          <td><button class="err" data-del-att="${escapeHtml(a.id)}">حذف</button></td>
-        </tr>`
-      ).join("") || `<tr><td colspan="6">لا يوجد حضور مسجل</td></tr>`;
-
-      document.getElementById("empTableBody").innerHTML = db.employees.map(e =>
-        `<tr>
-          <td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.code)}</td><td><code>${escapeHtml(e.pass || db.staffPass)}</code></td><td>${escapeHtml(e.salary)}</td><td>${escapeHtml(e.phone || "-")}</td>
-          <td class="row">
-            <button class="warn" data-pass-emp="${escapeHtml(e.id)}">تغيير الباسورد</button>
-            <button class="ghost" data-sal-emp="${escapeHtml(e.id)}">الراتب</button>
-            <button class="ok" data-wa-emp="${escapeHtml(e.id)}">واتساب</button>
-            <button class="err" data-del-emp="${escapeHtml(e.id)}">حذف</button>
-          </td>
-        </tr>`
-      ).join("");
-
-      document.getElementById("payrollBody").innerHTML = db.employees.map(e => {
-        const adv = db.advances.filter(x => x.empId === e.id).reduce((s, x) => s + Number(x.amount || 0), 0);
-        return `<tr>
-          <td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.salary)}</td><td>${escapeHtml(adv)}</td><td><strong>${e.salary - adv}</strong></td>
-          <td><button class="ghost" data-rec-pay="${escapeHtml(e.id)}">إيصال</button></td>
-        </tr>`;
-      }).join("");
-
-      document.getElementById("advancesLogBody").innerHTML = db.advances.map(a =>
-        `<tr>
-          <td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.amount)}</td><td>${escapeHtml(a.note || "-")}</td>
-          <td class="row">
-            <button class="ghost" data-rec-adv="${escapeHtml(a.id)}">إيصال</button>
-            <button class="err" data-del-adv="${escapeHtml(a.id)}">حذف</button>
-          </td>
-        </tr>`
-      ).join("") || `<tr><td colspan="5">لا توجد سلف مسجلة</td></tr>`;
-
+      document.getElementById("attEmpSelect").innerHTML = opts; document.getElementById("advEmpSelect").innerHTML = opts;
+      document.getElementById("adminAttBody").innerHTML = db.attendance.map(a => `<tr><td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.code)}</td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.date)} — ${escapeHtml(a.time)}</td><td>${escapeHtml(a.method)}</td><td><button class="err" data-del-att="${escapeHtml(a.id)}">حذف</button></td></tr>`).join("") || `<tr><td colspan="6">لا يوجد حضور</td></tr>`;
+      document.getElementById("empTableBody").innerHTML = db.employees.map(e => `<tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.code)}</td><td>${db.useStaffPassForAll?"موحدة":"فردية"}</td><td>${escapeHtml(e.salary)}</td><td>${escapeHtml(e.phone||"-")}</td><td class="row"><button class="err" data-del-emp="${escapeHtml(e.id)}">حذف</button></td></tr>`).join("");
+      document.getElementById("payrollBody").innerHTML = db.employees.map(e => { const adv = db.advances.filter(x=>x.empId===e.id).reduce((s,x)=>s+Number(x.amount||0),0); return `<tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.salary)}</td><td>${escapeHtml(adv)}</td><td><strong>${e.salary-adv}</strong></td><td><button class="ghost" data-rec-pay="${escapeHtml(e.id)}">إيصال</button></td></tr>`; }).join("");
+      document.getElementById("advancesLogBody").innerHTML = db.advances.map(a => `<tr><td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.amount)}</td><td>${escapeHtml(a.note||"-")}</td><td><button class="err" data-del-adv="${escapeHtml(a.id)}">حذف</button></td></tr>`).join("") || `<tr><td colspan="5">لا توجد سلف</td></tr>`;
       document.getElementById("adminCodeInput").value = db.adminCode;
       document.getElementById("useStaffPassForAllInput").checked = Boolean(db.useStaffPassForAll);
       document.getElementById("publicUrlInput").value = db.publicUrl || "";
-      document.getElementById("firebaseConfigInput").value = db.firebaseConfig || localStorage.getItem(FB_CONFIG_KEY) || "";
+      document.getElementById("firebaseConfigInput").value = db.firebaseConfig || localStorage.getItem(FB_CONFIG_KEY) || DEFAULT_FIREBASE_CONFIG;
       renderQrCards();
     }
 
     function renderApp() {
-      document.getElementById("loginCard").classList.toggle("hidden", !!session);
-      document.getElementById("empPortal").classList.toggle("hidden", session?.role !== "employee");
-      document.getElementById("adminPanel").classList.toggle("hidden", session?.role !== "admin");
+      const isAdmin = requireAdmin(), isEmp = session?.role === "employee";
+      document.getElementById("loginCard").classList.toggle("hidden", isAdmin || isEmp);
+      document.getElementById("empPortal").classList.toggle("hidden", !isEmp);
+      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
       renderSessionBadge();
-      if (session?.role === "employee") renderEmployeePortal();
-      if (session?.role === "admin") renderAdmin();
+      if (isEmp) renderEmployeePortal();
+      if (isAdmin) renderAdmin();
     }
 
+    document.getElementById("toggleAdminAuthBtn").addEventListener("click", () => document.getElementById("adminAuthBox").classList.toggle("hidden"));
     document.getElementById("loginBtn").addEventListener("click", login);
     document.getElementById("empLogoutBtn").addEventListener("click", logout);
     document.getElementById("adminLogoutBtn").addEventListener("click", logout);
     document.getElementById("empCheckInBtn").addEventListener("click", () => recordAttendance("حضور", null, "يدوي"));
     document.getElementById("empCheckOutBtn").addEventListener("click", () => recordAttendance("انصراف", null, "يدوي"));
-    document.getElementById("empQrBtn").addEventListener("click", () => toggleQrScanner());
-    document.getElementById("closeQrBtn").addEventListener("click", () => toggleQrScanner(false));
-    document.getElementById("applyManualQrBtn").addEventListener("click", applyManualQr);
-
-    document.querySelectorAll(".tabs button").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById("exportAttBtn").addEventListener("click", exportAttendanceCSV);
-    document.getElementById("printAttBtn").addEventListener("click", () => window.print());
-    document.getElementById("adminAddAttBtn").addEventListener("click", adminAddAttendance);
-    document.getElementById("rotateQrBtn").addEventListener("click", rotateQrTokens);
-    document.getElementById("printQrBtn").addEventListener("click", () => window.print());
     document.getElementById("addEmpBtn").addEventListener("click", addEmployee);
-    document.getElementById("copyCredsBtn").addEventListener("click", copyAllCredentials);
     document.getElementById("addAdvBtn").addEventListener("click", addAdvance);
-    document.getElementById("exportPayrollBtn").addEventListener("click", exportPayrollCSV);
-    document.getElementById("printPayrollBtn").addEventListener("click", () => window.print());
-    document.getElementById("saveAdminBtn").addEventListener("click", saveAdminCredentials);
-    document.getElementById("saveUrlBtn").addEventListener("click", savePublicUrl);
-    document.getElementById("copyUrlBtn").addEventListener("click", copyPublicUrl);
-    document.getElementById("shareWaBtn").addEventListener("click", shareGroupWhatsApp);
-    document.getElementById("backupBtn").addEventListener("click", downloadBackup);
-    document.getElementById("restoreInput").addEventListener("change", restoreBackup);
-    document.getElementById("syncNowBtn").addEventListener("click", syncNow);
-    document.getElementById("saveFirebaseBtn").addEventListener("click", saveFirebaseConfig);
-
-    document.getElementById("printReceiptBtn").addEventListener("click", () => {
-      document.body.classList.add("printing-receipt");
-      window.print();
-      setTimeout(() => document.body.classList.remove("printing-receipt"), 300);
+    document.getElementById("adminAddAttBtn").addEventListener("click", () => recordAttendance(document.getElementById("attType").value, document.getElementById("attEmpSelect").value, "أدمن"));
+    document.getElementById("saveFirebaseBtn").addEventListener("click", async () => {
+      if (!requireAdmin()) return;
+      const raw = document.getElementById("firebaseConfigInput").value.trim();
+      db.firebaseConfig = raw; localStorage.setItem(FB_CONFIG_KEY, raw); await syncConfigCloud();
+      showMsg("settingsMsg", "تم حفظ إعدادات Firebase.");
     });
-    document.getElementById("closeReceiptBtn").addEventListener("click", () => {
-      document.getElementById("receiptModal").classList.add("hidden");
+    document.getElementById("syncNowBtn").addEventListener("click", async () => {
+      if (!requireAdmin() || !fsDb || !fbAuth?.currentUser) return showMsg("settingsMsg", "سجل دخول Firebase Auth أولاً.", false);
+      await pushAllLocalToCloud(); showMsg("settingsMsg", "تمت المزامنة.");
     });
-
-    document.getElementById("adminAttBody").addEventListener("click", e => {
-      if (e.target.dataset.delAtt) deleteAttendance(e.target.dataset.delAtt);
+    document.querySelectorAll(".tabs button").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".admin-tab").forEach(el => el.classList.toggle("hidden", el.id !== "tab-" + btn.dataset.tab));
+      if (btn.dataset.tab === "qr" || btn.dataset.tab === "settings") renderQrCards();
+    }));
+    document.getElementById("rotateQrBtn").addEventListener("click", async () => {
+      if (!requireAdmin()) return;
+      const s = Math.floor(1000 + Math.random()*9000);
+      const day = compactDate();
+      db.qrDay = isoDate();
+      db.qrInToken = `MLW-IN-${day}-${s}`;
+      db.qrOutToken = `MLW-OUT-${day}-${s}`;
+      await syncConfigCloud();
+      renderQrCards();
     });
-    document.getElementById("empTableBody").addEventListener("click", e => {
-      if (e.target.dataset.passEmp) changeEmployeePass(e.target.dataset.passEmp);
-      if (e.target.dataset.salEmp) editEmployeeSalary(e.target.dataset.salEmp);
-      if (e.target.dataset.waEmp) sendEmployeeWhatsApp(e.target.dataset.waEmp);
-      if (e.target.dataset.delEmp) deleteEmployee(e.target.dataset.delEmp);
+    document.getElementById("saveAdminBtn").addEventListener("click", async () => {
+      if (!requireAdmin()) return;
+      db.adminCode = document.getElementById("adminCodeInput").value.trim() || db.adminCode;
+      const ap = document.getElementById("adminPassInput").value.trim(), sp = document.getElementById("staffPassInput").value.trim();
+      if (ap) db.adminPassHash = await sha256(ap);
+      if (sp) db.staffPassHash = await sha256(sp);
+      db.useStaffPassForAll = document.getElementById("useStaffPassForAllInput").checked;
+      await syncConfigCloud(); showMsg("settingsMsg", "تم حفظ كلمات السر.");
     });
+    document.getElementById("closeReceiptBtn").addEventListener("click", () => document.getElementById("receiptModal").classList.add("hidden"));
+    document.getElementById("printReceiptBtn").addEventListener("click", () => { document.body.classList.add("printing-receipt"); window.print(); setTimeout(()=>document.body.classList.remove("printing-receipt"),300); });
+    document.getElementById("adminAttBody").addEventListener("click", async e => { const id = e.target.dataset.delAtt; if (!id || !requireAdmin()) return; db.attendance = db.attendance.filter(x=>x.id!==id); saveLocalDB(); if (fsDb&&fbAuth?.currentUser) await deleteDoc(doc(fsDb,"attendance",id)); renderAdmin(); });
+    document.getElementById("empTableBody").addEventListener("click", async e => { const id = e.target.dataset.delEmp; if (!id || !requireAdmin()) return; db.employees = db.employees.filter(x=>x.id!==id); saveLocalDB(); if (fsDb&&fbAuth?.currentUser) await deleteDoc(doc(fsDb,"employees",id)); renderAdmin(); });
+    document.getElementById("advancesLogBody").addEventListener("click", async e => { const id = e.target.dataset.delAdv; if (!id || !requireAdmin()) return; db.advances = db.advances.filter(x=>x.id!==id); saveLocalDB(); if (fsDb&&fbAuth?.currentUser) await deleteDoc(doc(fsDb,"advances",id)); renderAdmin(); });
     document.getElementById("payrollBody").addEventListener("click", e => {
-      if (e.target.dataset.recPay) printPayrollReceipt(e.target.dataset.recPay);
-    });
-    document.getElementById("advancesLogBody").addEventListener("click", e => {
-      if (e.target.dataset.recAdv) printAdvanceReceipt(e.target.dataset.recAdv);
-      if (e.target.dataset.delAdv) deleteAdvance(e.target.dataset.delAdv);
-    });
-
-    window.addEventListener("online", () => {
-      if (fsDb) enableNetwork(fsDb).catch(() => {});
-    });
-    window.addEventListener("offline", () => {
-      cloudConnected = false;
-      renderSessionBadge();
-      if (fsDb) disableNetwork(fsDb).catch(() => {});
+      const id = e.target.dataset.recPay; if (!id) return;
+      const emp = db.employees.find(x=>x.id===id); if (!emp) return;
+      const adv = db.advances.filter(x=>x.empId===emp.id).reduce((s,x)=>s+Number(x.amount||0),0);
+      document.getElementById("receiptContent").innerHTML = `<div class="receipt-line"><span>الموظف</span><strong>${escapeHtml(emp.name)}</strong></div><div class="receipt-line"><span>الراتب</span><span>${emp.salary}</span></div><div class="receipt-line"><span>السلف</span><span>${adv}</span></div><div class="receipt-total"><span>الصافي</span><span>${emp.salary-adv}</span></div>`;
+      document.getElementById("receiptModal").classList.remove("hidden");
     });
 
-    installInlineManifest();
-    const savedFbCfg = db.firebaseConfig || localStorage.getItem(FB_CONFIG_KEY) || "";
+    await ensureDefaultHashes(db);
+    ensureDailyQrTokens(false);
+    saveLocalDB();
     renderApp();
-    if (savedFbCfg) connectFirestore(savedFbCfg, true);
   </script>
 </body>
 </html>
