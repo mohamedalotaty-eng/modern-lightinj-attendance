@@ -231,16 +231,15 @@
       renderLogs();
     }
 
-    window.login = async function () {
+  window.login = async function () {
       const code = document.getElementById("loginCode").value.trim().toUpperCase();
       const pass = document.getElementById("loginPass").value.trim();
       const msgEl = document.getElementById("loginMsg");
 
-      await loadEmployees();
-
       if (code === ADMIN_AUTH.code && pass === ADMIN_AUTH.pass) {
         currentUser = { role: "admin", code, name: ADMIN_AUTH.name };
       } else {
+        try { await loadEmployees(); } catch (e) {}
         const emp = employees.find(e => String(e.code).toUpperCase() === code && String(e.pass) === pass);
         if (!emp) return showMsg(msgEl, "الكود أو كلمة المرور غير صحيحة", true);
         currentUser = { role: "staff", ...emp };
@@ -249,17 +248,17 @@
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("appCard").classList.remove("hidden");
       document.getElementById("sessionBar").classList.remove("hidden");
-      document.getElementById("roleBadge").textContent = currentUser.role === "admin" ? "أدمن (تحكم كامل)" : `موظف: ${currentUser.name}`;
+      document.getElementById("roleBadge").textContent =
+        currentUser.role === "admin" ? "أدمن (تحكم كامل)" : `موظف: ${currentUser.name}`;
 
       document.querySelectorAll(".admin-only").forEach(el => {
         el.classList.toggle("hidden", currentUser.role !== "admin");
       });
       document.getElementById("staffQrNotice").classList.toggle("hidden", currentUser.role === "admin");
 
-      await loadLogs();
+      try { await loadLogs(); } catch (e) {}
       if (currentUser.role === "admin") startQrRotation();
     };
-
     window.logout = function () {
       stopScanner();
       clearInterval(qrInterval);
