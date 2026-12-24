@@ -28,12 +28,12 @@
     }
     header h1 { margin: 0; font-size: 20px; }
     header small { color: #fde68a; display: block; margin-top: 4px; }
-    .container { max-width: 1180px; margin: 20px auto; padding: 0 14px; }
+    .container { max-width: 1220px; margin: 20px auto; padding: 0 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(15,37,87,.05);
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
     input, select, button {
       width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px;
@@ -43,6 +43,7 @@
     .btn-navy { background: var(--navy); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-ok { background: var(--ok); color: #fff; }
+    .btn-muted { background: #e2e8f0; color: var(--text); }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn { width: auto; background: #e2e8f0; color: var(--text); }
     .tab-btn.active { background: var(--navy); color: #fff; }
@@ -50,8 +51,14 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: right; }
     th { background: #f8fafc; color: var(--navy); }
-    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: #f8fafc; border-radius: 12px; border: 1px dashed var(--navy-2); }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; background: #eef2ff; color: var(--navy); font-weight: bold; }
+    .qr-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px dashed var(--navy-2);
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; background: #eef2ff; color: var(--navy); font-weight: bold;
+    }
     .msg { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; }
     .msg.err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .msg.ok { background: #f0fdf4; color: var(--ok); border: 1px solid #bbf7d0; }
@@ -65,14 +72,15 @@
       <h1>عالم الإضاءة الحديثة</h1>
       <small>نظام الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم</small>
     </div>
-    <div id="sessionBar" class="hidden" style="display:flex; gap:8px; align-items:center;">
+    <div id="sessionBar" class="hidden" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <span id="roleBadge" class="badge"></span>
+      <span id="syncBadge" class="badge">وضع محلي</span>
       <button class="btn-danger" style="width:auto;" onclick="logout()">خروج</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- شاشة الدخول -->
+    <!-- تسجيل الدخول -->
     <section id="loginCard" class="card" style="max-width:520px; margin:24px auto;">
       <h2 style="margin-top:0; color:var(--navy);">تسجيل الدخول</h2>
       <div class="grid">
@@ -91,34 +99,38 @@
       <div id="loginMsg" class="msg hidden"></div>
     </section>
 
-    <!-- شاشة النظام -->
+    <!-- التطبيق -->
     <section id="appCard" class="hidden">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="qrTab" onclick="switchTab('qrTab', this)">QR الحضور (5 دقائق)</button>
+        <button class="tab-btn active" data-tab="qrTab" onclick="switchTab('qrTab', this)">QR اليوم (كل 5 دقائق)</button>
         <button class="tab-btn" data-tab="scanTab" onclick="switchTab('scanTab', this)">مسح الكود للموظف</button>
+        <button class="tab-btn staff-only" data-tab="mySalaryTab" onclick="switchTab('mySalaryTab', this)">كشف راتبي وسحوباتي</button>
         <button class="tab-btn admin-only" data-tab="empTab" onclick="switchTab('empTab', this)">الموظفين والرواتب</button>
-        <button class="tab-btn" data-tab="logsTab" onclick="switchTab('logsTab', this)">سجل الحضور والسلف</button>
+        <button class="tab-btn admin-only" data-tab="passTab" onclick="switchTab('passTab', this)">تعديل كلمات السر</button>
+        <button class="tab-btn" data-tab="logsTab" onclick="switchTab('logsTab', this)">سجل الحضور</button>
       </div>
 
-      <!-- تبويب QR الجهاز الرئيسي (أدمن فقط) -->
+      <!-- تبويب QR -->
       <div id="qrTab" class="card">
         <div id="adminQrPanel" class="admin-only">
-          <h3 style="margin-top:0; color:var(--navy);">شاشة الجهاز الرئيسي — رمز QR يتغير كل 5 دقائق</h3>
+          <h3 style="margin-top:0; color:var(--navy);">شاشة الجهاز الرئيسي — كود يومي يتجدد كل 5 دقائق</h3>
           <div class="qr-box">
-            <canvas id="qrCanvas"></canvas>
+            <canvas id="qrCanvas" width="220" height="220"></canvas>
+            <div>تاريخ اليوم: <strong id="qrDayText">—</strong></div>
             <div>الرمز الحالي: <strong id="qrCodeText">—</strong></div>
             <div>ينتهي خلال: <strong id="qrTimer">05:00</strong></div>
             <button class="btn-navy" style="width:auto;" onclick="rotateQrNow()">توليد رمز جديد الآن</button>
           </div>
+          <div id="qrMsg" class="msg hidden"></div>
         </div>
         <div id="staffQrNotice" class="msg ok hidden">
-          لتسجيل الحضور أو الانصراف، افتح تبويب <strong>مسح الكود للموظف</strong> ووجّه الكاميرا نحو شاشة الجهاز الرئيسي.
+          الكود اليومي يتغير تلقائيًا كل 5 دقائق على شاشة الجهاز الرئيسي. افتح <strong>مسح الكود للموظف</strong> لتسجيل حضورك أو انصرافك.
         </div>
       </div>
 
-      <!-- تبويب المسح للموظف -->
+      <!-- تبويب المسح -->
       <div id="scanTab" class="card">
-        <h3 style="margin-top:0; color:var(--navy);">تسجيل حضور / انصراف عبر الكود</h3>
+        <h3 style="margin-top:0; color:var(--navy);">مسح QR لتسجيل حضور / انصراف</h3>
         <div class="grid" style="margin-bottom:12px;">
           <div>
             <label>نوع الحركة</label>
@@ -129,7 +141,7 @@
           </div>
           <div>
             <label>كود QR (تلقائي من الكاميرا أو يدوي)</label>
-            <input id="manualQrInput" placeholder="MLW-..." />
+            <input id="manualQrInput" placeholder="MLW-20261224-..." />
           </div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
@@ -141,22 +153,37 @@
         <div id="scanMsg" class="msg hidden"></div>
       </div>
 
-      <!-- تبويب الموظفين والرواتب (أدمن فقط) -->
+      <!-- كشف الموظف (عرض فقط) -->
+      <div id="mySalaryTab" class="card staff-only">
+        <h3 style="margin-top:0; color:var(--navy);">كشف راتبي والسلف المسحوبة</h3>
+        <div class="grid">
+          <div class="kpi"><span>الراتب الأساسي</span><strong id="myBase">0</strong></div>
+          <div class="kpi"><span>إجمالي ما تم سحبه (سلف/خصم)</span><strong id="myAdvance">0</strong></div>
+          <div class="kpi"><span>الإضافي / المكافأة</span><strong id="myBonus">0</strong></div>
+          <div class="kpi"><span>الصافي المتبقي</span><strong id="myNet">0</strong></div>
+        </div>
+      </div>
+
+      <!-- إدارة الموظفين والرواتب (أدمن) -->
       <div id="empTab" class="card admin-only">
-        <h3 style="margin-top:0; color:var(--navy);">إدارة الموظفين، السلف، والرواتب (أدمن فقط)</h3>
+        <h3 style="margin-top:0; color:var(--navy);">إدارة الموظفين، السلف، والرواتب</h3>
         <div class="grid" style="margin-bottom:12px;">
           <div><label>الكود الوظيفي</label><input id="empCode" placeholder="مثال: 105" /></div>
           <div><label>الاسم</label><input id="empName" placeholder="اسم الموظف" /></div>
           <div><label>كلمة مرور الموظف</label><input id="empPass" placeholder="1234" /></div>
           <div><label>الراتب الأساسي</label><input id="empSalary" type="number" placeholder="6000" /></div>
-          <div><label>سلفة / خصم</label><input id="empAdvance" type="number" placeholder="0" /></div>
+          <div><label>سلفة / خصم (إجمالي المسحوب)</label><input id="empAdvance" type="number" placeholder="0" /></div>
           <div><label>إضافي / مكافأة</label><input id="empBonus" type="number" placeholder="0" /></div>
         </div>
-        <button class="btn-primary" style="width:auto;" onclick="saveEmployee()">حفظ / تحديث الموظف</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" style="width:auto;" onclick="saveEmployee()">حفظ / تحديث الموظف</button>
+          <button class="btn-muted" style="width:auto;" onclick="clearEmpForm()">تفريغ الحقول</button>
+        </div>
+        <div id="empMsg" class="msg hidden"></div>
 
         <div class="grid" style="margin-top:16px;">
           <div class="kpi"><span>إجمالي الرواتب الأساسية</span><strong id="kpiBase">0</strong></div>
-          <div class="kpi"><span>إجمالي السلف والخصومات</span><strong id="kpiAdv">0</strong></div>
+          <div class="kpi"><span>إجمالي السلف المسحوبة</span><strong id="kpiAdv">0</strong></div>
           <div class="kpi"><span>صافي الرواتب المستحقة</span><strong id="kpiNet">0</strong></div>
         </div>
 
@@ -164,7 +191,7 @@
           <table>
             <thead>
               <tr>
-                <th>الكود</th><th>الاسم</th><th>الأساسي</th><th>السلف/خصم</th><th>إضافي</th><th>الصافي</th><th>حذف</th>
+                <th>الكود</th><th>الاسم</th><th>الأساسي</th><th>المسحوب</th><th>إضافي</th><th>الصافي</th><th>إجراءات</th>
               </tr>
             </thead>
             <tbody id="empTableBody"></tbody>
@@ -172,7 +199,36 @@
         </div>
       </div>
 
-      <!-- تبويب السجل -->
+      <!-- تعديل كلمات السر (أدمن) -->
+      <div id="passTab" class="card admin-only">
+        <h3 style="margin-top:0; color:var(--navy);">تعديل كلمات السر (أدمن / موظفين)</h3>
+        <div class="grid" style="margin-bottom:16px;">
+          <div>
+            <label>كلمة سر الأدمن الجديدة</label>
+            <input id="newAdminPass" type="password" placeholder="أدخل كلمة سر جديدة للأدمن" />
+          </div>
+          <div style="display:flex; align-items:end;">
+            <button class="btn-navy" onclick="updateAdminPassword()">تحديث كلمة سر الأدمن</button>
+          </div>
+        </div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+        <div class="grid">
+          <div>
+            <label>اختر الموظف</label>
+            <select id="passEmpSelect"></select>
+          </div>
+          <div>
+            <label>كلمة السر الجديدة للموظف</label>
+            <input id="newEmpPass" placeholder="مثال: 5566" />
+          </div>
+          <div style="display:flex; align-items:end;">
+            <button class="btn-primary" onclick="updateEmployeePassword()">تحديث كلمة سر الموظف</button>
+          </div>
+        </div>
+        <div id="passMsg" class="msg hidden"></div>
+      </div>
+
+      <!-- سجل الحضور -->
       <div id="logsTab" class="card">
         <h3 style="margin-top:0; color:var(--navy);">سجل الحضور والانصراف</h3>
         <div style="overflow-x:auto;">
@@ -189,7 +245,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, deleteDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, collection, addDoc,
+      getDocs, deleteDoc, query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD3g4eJD_ADeStwf2QFhLikf4bYwNKA44",
@@ -201,45 +260,151 @@
       measurementId: "G-W8BNF2218Q"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    const LS_EMP_KEY = "mlw_employees_v2";
+    const LS_LOG_KEY = "mlw_logs_v2";
+    const LS_QR_KEY = "mlw_qr_v2";
+    const LS_ADMIN_PASS_KEY = "mlw_admin_pass_v2";
 
-    const QR_TTL_MS = 5 * 60 * 1000; // 5 دقائق
-    const ADMIN_AUTH = { code: "ADMIN", pass: "mlw2026", name: "الأدمن" };
+    const QR_TTL_MS = 5 * 60 * 1000;
+    const ADMIN_CODE = "ADMIN";
+    const DEFAULT_ADMIN_PASS = "mlw2026";
 
+    let db = null;
     let currentUser = null;
     let qrInterval = null;
     let html5Qr = null;
     let employees = [];
     let logs = [];
 
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch {
+      db = null;
+    }
+
+    function getDayKey(ts = Date.now()) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}${m}${day}`;
+    }
+
+    function getDayLabel(ts = Date.now()) {
+      return new Date(ts).toLocaleDateString("ar-EG");
+    }
+
     function showMsg(el, text, isErr = false) {
+      if (!el) return;
       el.textContent = text;
       el.className = `msg ${isErr ? "err" : "ok"}`;
     }
 
+    function setSyncBadge(isCloud) {
+      const badge = document.getElementById("syncBadge");
+      if (badge) badge.textContent = isCloud ? "متصل بـ Firestore" : "حفظ محلي (احتياطي)";
+    }
+
+    function readLocal(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLocal(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function getAdminPass() {
+      return localStorage.getItem(LS_ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
+    }
+
+    async function syncAdminPassFromCloud() {
+      if (!db) return;
+      try {
+        const snap = await getDoc(doc(db, "system_config", "admin"));
+        if (snap.exists() && snap.data().pass) {
+          localStorage.setItem(LS_ADMIN_PASS_KEY, String(snap.data().pass));
+          setSyncBadge(true);
+        }
+      } catch {
+        setSyncBadge(false);
+      }
+    }
+
+    async function drawQr(token, dayLabel) {
+      document.getElementById("qrCodeText").textContent = token;
+      document.getElementById("qrDayText").textContent = dayLabel;
+      const canvas = document.getElementById("qrCanvas");
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        try {
+          await window.QRCode.toCanvas(canvas, token, { width: 220, margin: 1 });
+          return;
+        } catch {}
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f2557";
+      ctx.font = "bold 14px Tahoma";
+      ctx.textAlign = "center";
+      ctx.fillText(token, 110, 115);
+    }
+
     async function loadEmployees() {
-      const snap = await getDocs(collection(db, "employees"));
-      employees = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      employees = readLocal(LS_EMP_KEY, []);
+      if (db) {
+        try {
+          const snap = await getDocs(collection(db, "employees"));
+          const cloudEmp = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (cloudEmp.length > 0 || employees.length === 0) {
+            employees = cloudEmp;
+            writeLocal(LS_EMP_KEY, employees);
+          }
+          setSyncBadge(true);
+        } catch {
+          setSyncBadge(false);
+        }
+      }
       renderEmployees();
+      renderPassEmpSelect();
+      renderMySalary();
     }
 
     async function loadLogs() {
-      const q = query(collection(db, "attendance_logs"), orderBy("ts", "desc"), limit(100));
-      const snap = await getDocs(q);
-      logs = snap.docs.map(d => d.data());
+      logs = readLocal(LS_LOG_KEY, []);
+      if (db) {
+        try {
+          const q = query(collection(db, "attendance_logs"), orderBy("ts", "desc"), limit(150));
+          const snap = await getDocs(q);
+          const cloudLogs = snap.docs.map(d => d.data());
+          if (cloudLogs.length > 0 || logs.length === 0) {
+            logs = cloudLogs;
+            writeLocal(LS_LOG_KEY, logs);
+          }
+          setSyncBadge(true);
+        } catch {
+          setSyncBadge(false);
+        }
+      }
       renderLogs();
     }
 
-  window.login = async function () {
+    window.login = async function () {
       const code = document.getElementById("loginCode").value.trim().toUpperCase();
       const pass = document.getElementById("loginPass").value.trim();
       const msgEl = document.getElementById("loginMsg");
 
-      if (code === ADMIN_AUTH.code && pass === ADMIN_AUTH.pass) {
-        currentUser = { role: "admin", code, name: ADMIN_AUTH.name };
+      await syncAdminPassFromCloud();
+      await loadEmployees();
+
+      if (code === ADMIN_CODE && pass === getAdminPass()) {
+        currentUser = { role: "admin", code: ADMIN_CODE, name: "الأدمن" };
       } else {
-        try { await loadEmployees(); } catch (e) {}
         const emp = employees.find(e => String(e.code).toUpperCase() === code && String(e.pass) === pass);
         if (!emp) return showMsg(msgEl, "الكود أو كلمة المرور غير صحيحة", true);
         currentUser = { role: "staff", ...emp };
@@ -251,14 +416,16 @@
       document.getElementById("roleBadge").textContent =
         currentUser.role === "admin" ? "أدمن (تحكم كامل)" : `موظف: ${currentUser.name}`;
 
-      document.querySelectorAll(".admin-only").forEach(el => {
-        el.classList.toggle("hidden", currentUser.role !== "admin");
-      });
-      document.getElementById("staffQrNotice").classList.toggle("hidden", currentUser.role === "admin");
+      const isAdmin = currentUser.role === "admin";
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
+      document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("hidden", isAdmin));
+      document.getElementById("staffQrNotice").classList.toggle("hidden", isAdmin);
 
-      try { await loadLogs(); } catch (e) {}
-      if (currentUser.role === "admin") startQrRotation();
+      renderMySalary();
+      await loadLogs();
+      if (isAdmin) startQrRotation();
     };
+
     window.logout = function () {
       stopScanner();
       clearInterval(qrInterval);
@@ -269,31 +436,63 @@
     window.switchTab = function (tabId, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      ["qrTab", "scanTab", "empTab", "logsTab"].forEach(id => {
+      ["qrTab", "scanTab", "mySalaryTab", "empTab", "passTab", "logsTab"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== tabId);
       });
     };
 
+    async function getActiveQr() {
+      let data = readLocal(LS_QR_KEY, null);
+      if (db) {
+        try {
+          const snap = await getDoc(doc(db, "system_qr", "active"));
+          if (snap.exists()) {
+            data = snap.data();
+            writeLocal(LS_QR_KEY, data);
+            setSyncBadge(true);
+          }
+        } catch {
+          setSyncBadge(false);
+        }
+      }
+      return data;
+    }
+
     async function generateAndSaveQr() {
-      const slot = Math.floor(Date.now() / QR_TTL_MS);
-      const token = `MLW-${slot}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
-      const expiresAt = Date.now() + QR_TTL_MS;
-      await setDoc(doc(db, "system_qr", "active"), { token, expiresAt, updatedAt: Date.now() });
-      document.getElementById("qrCodeText").textContent = token;
-      QRCode.toCanvas(document.getElementById("qrCanvas"), token, { width: 220 });
+      const now = Date.now();
+      const dayKey = getDayKey(now);
+      const slot = Math.floor(now / QR_TTL_MS);
+      const token = `MLW-${dayKey}-${slot}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      const expiresAt = now + QR_TTL_MS;
+      const payload = { token, dayKey, dayLabel: getDayLabel(now), expiresAt, updatedAt: now };
+
+      writeLocal(LS_QR_KEY, payload);
+      if (db) {
+        try {
+          await setDoc(doc(db, "system_qr", "active"), payload);
+          setSyncBadge(true);
+          showMsg(document.getElementById("qrMsg"), "تم توليد رمز اليوم ومزامنته مع Firestore.");
+        } catch {
+          setSyncBadge(false);
+          showMsg(document.getElementById("qrMsg"), "تم توليد الرمز محليًا (فعّل قواعد Firestore للمزامنة).", true);
+        }
+      }
+      await drawQr(token, payload.dayLabel);
     }
 
     function startQrRotation() {
       generateAndSaveQr();
       clearInterval(qrInterval);
       qrInterval = setInterval(async () => {
-        const snap = await getDoc(doc(db, "system_qr", "active"));
-        const data = snap.data();
-        if (!data || Date.now() >= data.expiresAt) {
+        const now = Date.now();
+        const todayKey = getDayKey(now);
+        const data = await getActiveQr();
+        if (!data || data.dayKey !== todayKey || now >= data.expiresAt) {
           await generateAndSaveQr();
           return;
         }
-        const rem = Math.max(0, Math.floor((data.expiresAt - Date.now()) / 1000));
+        await drawQr(data.token, data.dayLabel || getDayLabel(now));
+        const rem = Math.max(0, Math.floor((data.expiresAt - now) / 1000));
         const m = String(Math.floor(rem / 60)).padStart(2, "0");
         const s = String(rem % 60).padStart(2, "0");
         document.getElementById("qrTimer").textContent = `${m}:${s}`;
@@ -303,17 +502,23 @@
     window.rotateQrNow = generateAndSaveQr;
 
     window.startScanner = async function () {
+      const msgEl = document.getElementById("scanMsg");
+      if (!window.Html5Qrcode) return showMsg(msgEl, "مكتبة الكاميرا لم تُحمّل، أدخل الكود يدويًا.", true);
       if (html5Qr) return;
-      html5Qr = new Html5Qrcode("reader");
-      await html5Qr.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 220 },
-        (decodedText) => {
-          document.getElementById("manualQrInput").value = decodedText.trim();
-          stopScanner();
-          submitAttendance();
-        }
-      );
+      try {
+        html5Qr = new Html5Qrcode("reader");
+        await html5Qr.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 220 },
+          (decodedText) => {
+            document.getElementById("manualQrInput").value = decodedText.trim();
+            stopScanner();
+            submitAttendance();
+          }
+        );
+      } catch (e) {
+        showMsg(msgEl, `تعذر تشغيل الكاميرا: ${e.message || e}`, true);
+      }
     };
 
     window.stopScanner = async function () {
@@ -327,58 +532,193 @@
       const msgEl = document.getElementById("scanMsg");
       const token = document.getElementById("manualQrInput").value.trim();
       const moveType = document.getElementById("moveType").value;
-      if (!token) return showMsg(msgEl, "امسح رمز QR أولاً", true);
+      if (!token) return showMsg(msgEl, "امسح رمز QR أو أدخله أولاً", true);
 
-      const snap = await getDoc(doc(db, "system_qr", "active"));
-      const activeQr = snap.data();
-      if (!activeQr || activeQr.token !== token || Date.now() > activeQr.expiresAt) {
-        return showMsg(msgEl, "رمز QR منتهي أو غير صحيح — اطلب الرمز الجديد من الجهاز الرئيسي", true);
+      const now = Date.now();
+      const todayKey = getDayKey(now);
+      const activeQr = await getActiveQr();
+      if (
+        !activeQr ||
+        activeQr.dayKey !== todayKey ||
+        activeQr.token !== token ||
+        now > activeQr.expiresAt
+      ) {
+        return showMsg(msgEl, "رمز QR منتهي أو غير مطابق لليوم — اطلب الرمز الجديد من الجهاز الرئيسي", true);
       }
 
-      await addDoc(collection(db, "attendance_logs"), {
-        ts: Date.now(),
-        timeStr: new Date().toLocaleString("ar-EG"),
+      const entry = {
+        ts: now,
+        timeStr: new Date(now).toLocaleString("ar-EG"),
         code: currentUser.code,
         name: currentUser.name,
         type: moveType,
         qrToken: token
-      });
-      await loadLogs();
+      };
+
+      logs = [entry, ...logs];
+      writeLocal(LS_LOG_KEY, logs);
+
+      if (db) {
+        try {
+          await addDoc(collection(db, "attendance_logs"), entry);
+          setSyncBadge(true);
+        } catch {
+          setSyncBadge(false);
+        }
+      }
+      renderLogs();
       showMsg(msgEl, `تم تسجيل ${moveType} بنجاح للموظف ${currentUser.name}`);
     };
 
+    window.clearEmpForm = function () {
+      ["empCode", "empName", "empPass", "empSalary", "empAdvance", "empBonus"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    };
+
+    window.fillEmpForm = function (code) {
+      const e = employees.find(x => String(x.code) === String(code));
+      if (!e) return;
+      document.getElementById("empCode").value = e.code || "";
+      document.getElementById("empName").value = e.name || "";
+      document.getElementById("empPass").value = e.pass || "1234";
+      document.getElementById("empSalary").value = e.salary || 0;
+      document.getElementById("empAdvance").value = e.advance || 0;
+      document.getElementById("empBonus").value = e.bonus || 0;
+    };
+
     window.saveEmployee = async function () {
+      const msgEl = document.getElementById("empMsg");
       if (currentUser?.role !== "admin") return;
-      const code = document.getElementById("empCode").value.trim();
+
+      const code = document.getElementById("empCode").value.trim().toUpperCase();
       const name = document.getElementById("empName").value.trim();
-      const pass = document.getElementById("empPass").value.trim() || "1234";
+      const existing = employees.find(e => String(e.code).toUpperCase() === code);
+      const pass = document.getElementById("empPass").value.trim() || existing?.pass || "1234";
       const salary = Number(document.getElementById("empSalary").value || 0);
       const advance = Number(document.getElementById("empAdvance").value || 0);
       const bonus = Number(document.getElementById("empBonus").value || 0);
-      if (!code || !name) return alert("أدخل الكود والاسم");
+      if (!code || !name) return showMsg(msgEl, "أدخل الكود والاسم أولاً", true);
 
-      await setDoc(doc(db, "employees", code), { code, name, pass, salary, advance, bonus });
-      await loadEmployees();
+      const empObj = { code, name, pass, salary, advance, bonus };
+      const idx = employees.findIndex(e => String(e.code).toUpperCase() === code);
+      if (idx >= 0) employees[idx] = empObj;
+      else employees.push(empObj);
+      writeLocal(LS_EMP_KEY, employees);
+
+      if (db) {
+        try {
+          await setDoc(doc(db, "employees", code), empObj);
+          setSyncBadge(true);
+          showMsg(msgEl, `تم حفظ بيانات ${name} في Firestore والمحلي.`);
+        } catch {
+          setSyncBadge(false);
+          showMsg(msgEl, `تم حفظ بيانات ${name} محليًا.`, true);
+        }
+      } else {
+        showMsg(msgEl, `تم حفظ بيانات ${name} محليًا.`);
+      }
+      renderEmployees();
+      renderPassEmpSelect();
     };
 
     window.deleteEmployee = async function (code) {
       if (currentUser?.role !== "admin") return;
-      await deleteDoc(doc(db, "employees", code));
-      await loadEmployees();
+      employees = employees.filter(e => String(e.code) !== String(code));
+      writeLocal(LS_EMP_KEY, employees);
+      if (db) {
+        try { await deleteDoc(doc(db, "employees", code)); } catch {}
+      }
+      renderEmployees();
+      renderPassEmpSelect();
     };
+
+    window.updateAdminPassword = async function () {
+      const msgEl = document.getElementById("passMsg");
+      if (currentUser?.role !== "admin") return;
+      const newPass = document.getElementById("newAdminPass").value.trim();
+      if (newPass.length < 4) return showMsg(msgEl, "كلمة سر الأدمن يجب ألا تقل عن 4 أحرف", true);
+
+      localStorage.setItem(LS_ADMIN_PASS_KEY, newPass);
+      if (db) {
+        try {
+          await setDoc(doc(db, "system_config", "admin"), { pass: newPass, updatedAt: Date.now() });
+          setSyncBadge(true);
+          showMsg(msgEl, "تم تحديث كلمة سر الأدمن في Firestore والمحلي.");
+        } catch {
+          setSyncBadge(false);
+          showMsg(msgEl, "تم تحديث كلمة سر الأدمن محليًا.", true);
+        }
+      } else {
+        showMsg(msgEl, "تم تحديث كلمة سر الأدمن محليًا.");
+      }
+      document.getElementById("newAdminPass").value = "";
+    };
+
+    window.updateEmployeePassword = async function () {
+      const msgEl = document.getElementById("passMsg");
+      if (currentUser?.role !== "admin") return;
+      const code = document.getElementById("passEmpSelect").value;
+      const newPass = document.getElementById("newEmpPass").value.trim();
+      if (!code || !newPass) return showMsg(msgEl, "اختر الموظف وأدخل كلمة السر الجديدة", true);
+
+      const emp = employees.find(e => String(e.code) === String(code));
+      if (!emp) return showMsg(msgEl, "الموظف غير موجود", true);
+      emp.pass = newPass;
+      writeLocal(LS_EMP_KEY, employees);
+
+      if (db) {
+        try {
+          await setDoc(doc(db, "employees", emp.code), emp);
+          setSyncBadge(true);
+          showMsg(msgEl, `تم تحديث كلمة سر الموظف ${emp.name}.`);
+        } catch {
+          setSyncBadge(false);
+          showMsg(msgEl, `تم تحديث كلمة سر ${emp.name} محليًا.`, true);
+        }
+      } else {
+        showMsg(msgEl, `تم تحديث كلمة سر ${emp.name} محليًا.`);
+      }
+      document.getElementById("newEmpPass").value = "";
+    };
+
+    function renderPassEmpSelect() {
+      const sel = document.getElementById("passEmpSelect");
+      if (!sel) return;
+      sel.innerHTML = employees.map(e => `<option value="${e.code}">${e.code} — ${e.name}</option>`).join("");
+    }
+
+    function renderMySalary() {
+      if (!currentUser || currentUser.role === "admin") return;
+      const fresh = employees.find(e => String(e.code).toUpperCase() === String(currentUser.code).toUpperCase()) || currentUser;
+      const base = Number(fresh.salary || 0);
+      const adv = Number(fresh.advance || 0);
+      const bonus = Number(fresh.bonus || 0);
+      const net = base - adv + bonus;
+      document.getElementById("myBase").textContent = base.toLocaleString("ar-EG");
+      document.getElementById("myAdvance").textContent = adv.toLocaleString("ar-EG");
+      document.getElementById("myBonus").textContent = bonus.toLocaleString("ar-EG");
+      document.getElementById("myNet").textContent = net.toLocaleString("ar-EG");
+    }
 
     function renderEmployees() {
       const tbody = document.getElementById("empTableBody");
       let baseSum = 0, advSum = 0, netSum = 0;
       tbody.innerHTML = employees.map(e => {
-        const net = Number(e.salary || 0) - Number(e.advance || 0) + Number(e.bonus || 0);
-        baseSum += Number(e.salary || 0);
-        advSum += Number(e.advance || 0);
+        const base = Number(e.salary || 0);
+        const adv = Number(e.advance || 0);
+        const bonus = Number(e.bonus || 0);
+        const net = base - adv + bonus;
+        baseSum += base;
+        advSum += adv;
         netSum += net;
         return `<tr>
-          <td>${e.code}</td><td>${e.name}</td><td>${e.salary || 0}</td>
-          <td>${e.advance || 0}</td><td>${e.bonus || 0}</td><td><strong>${net}</strong></td>
-          <td><button class="btn-danger" onclick="deleteEmployee('${e.code}')">حذف</button></td>
+          <td>${e.code}</td><td>${e.name}</td><td>${base}</td>
+          <td>${adv}</td><td>${bonus}</td><td><strong>${net}</strong></td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn-navy" onclick="fillEmpForm('${e.code}')">تعديل</button>
+            <button class="btn-danger" onclick="deleteEmployee('${e.code}')">حذف</button>
+          </td>
         </tr>`;
       }).join("");
       document.getElementById("kpiBase").textContent = baseSum.toLocaleString("ar-EG");
