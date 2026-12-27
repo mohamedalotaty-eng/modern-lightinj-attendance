@@ -17,7 +17,6 @@
       --muted: #5c687a;
       --border: #dfe5ef;
       --ok: #15803d;
-      --warn: #b45309;
       --err: #b91c1c;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
@@ -80,13 +79,12 @@
       <small>نظام الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم</small>
     </div>
     <div class="row" style="align-items:center">
-      <span id="connBadge" class="badge badge-err">وضع محلي</span>
+      <span id="connBadge" class="badge badge-err">غير متصل (مطلوب Auth)</span>
       <button id="logoutBtn" class="danger hidden" onclick="logout()">خروج</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- شاشة الدخول -->
     <div id="loginCard" class="card" style="max-width:520px;margin:30px auto;">
       <h2 style="margin-top:0">تسجيل الدخول</h2>
       <div class="row">
@@ -115,7 +113,6 @@
       <div id="loginMsg"></div>
     </div>
 
-    <!-- التطبيق الرئيسي -->
     <div id="appSection" class="hidden">
       <div class="tabs">
         <button class="tab-btn active" data-tab="qrTab" onclick="switchTab('qrTab', this)">QR اليوم (كل 5 دقائق)</button>
@@ -125,7 +122,6 @@
         <button class="tab-btn" data-tab="logsTab" onclick="switchTab('logsTab', this)">سجل الحضور</button>
       </div>
 
-      <!-- تبويب QR -->
       <div id="qrTab" class="card">
         <h3 style="margin-top:0">شاشة الجهاز الرئيسي — كود يومي يتحدث كل 5 دقائق</h3>
         <div class="qr-box">
@@ -139,7 +135,6 @@
         <div id="qrMsg"></div>
       </div>
 
-      <!-- تبويب مسح الكود -->
       <div id="scanTab" class="card hidden">
         <h3 style="margin-top:0">تسجيل حضور / انصراف بالرمز</h3>
         <div class="row">
@@ -167,7 +162,6 @@
         <div id="scanMsg"></div>
       </div>
 
-      <!-- تبويب الموظفين والرواتب -->
       <div id="payrollTab" class="card hidden">
         <h3 style="margin-top:0">إدارة الموظفين وحساب اليومية وخصم الغياب</h3>
         <div class="row" style="margin-bottom:12px">
@@ -234,7 +228,6 @@
         </div>
       </div>
 
-      <!-- تبويب تعديل كلمات السر -->
       <div id="passTab" class="card hidden">
         <h3 style="margin-top:0">تعديل كلمة مرور الأدمن (مزامنة فورية)</h3>
         <div class="row" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)">
@@ -268,7 +261,6 @@
         <div id="passMsg"></div>
       </div>
 
-      <!-- تبويب سجل الحضور -->
       <div id="logsTab" class="card hidden">
         <h3 style="margin-top:0">سجل الحضور والانصراف</h3>
         <div style="overflow-x:auto">
@@ -305,16 +297,12 @@
       measurementId: "G-W8BNFZZ1BQ"
     };
 
-    const STORAGE_KEY = "mlw_attendance_state_v2";
+    const ALLOWED_ADMIN_EMAIL = "admin@mlw-lighting.local";
+    const STORAGE_KEY = "mlw_attendance_state_v4";
     const QR_INTERVAL_SEC = 300;
 
-    let db = null;
-    let auth = null;
-    let isCloudConnected = false;
-    let unsubscribers = [];
-    let qrTimer = null;
+    let db = null, auth = null, isCloudConnected = false, unsubscribers = [], qrTimer = null;
     let currentQr = { code: "", expiresAt: 0 };
-
     let state = loadLocalState();
 
     function loadLocalState() {
@@ -342,17 +330,19 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function todayStr() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function currentMonthStr() {
-      return todayStr().slice(0, 7);
-    }
-
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+    function currentMonthStr() { return todayStr().slice(0, 7); }
     function daysInMonth(ym) {
       const [y, m] = ym.split("-").map(Number);
       return new Date(y, m, 0).getDate();
+    }
+
+    function lockAppUI() {
+      stopRealtimeListeners();
+      clearInterval(qrTimer);
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
     }
 
     function initFirebase() {
@@ -363,20 +353,20 @@
         auth.onAuthStateChanged((user) => {
           const badge = document.getElementById("connBadge");
           stopRealtimeListeners();
-          if (user) {
+          const isAuthorized = Boolean(user && (user.email || "").toLowerCase() === ALLOWED_ADMIN_EMAIL);
+          if (isAuthorized) {
             isCloudConnected = true;
             badge.textContent = "متصل بـ Firestore (مزامنة لحظية)";
             badge.className = "badge badge-ok";
             startRealtimeListeners();
           } else {
             isCloudConnected = false;
-            badge.textContent = "وضع محلي";
+            badge.textContent = "غير متصل (مطلوب Auth)";
             badge.className = "badge badge-err";
+            lockAppUI();
           }
         });
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (e) { console.error(e); }
     }
 
     function stopRealtimeListeners() {
@@ -385,81 +375,90 @@
     }
 
     function startRealtimeListeners() {
-      if (!db) return;
-
-      const u1 = db.collection("settings").doc("admin").onSnapshot((doc) => {
-        if (doc.exists) {
-          state.admin = { code: "1234", pass: "admin123", ...doc.data() };
-          saveLocalState();
-          const codeInput = document.getElementById("newAdminCode");
-          if (codeInput) codeInput.value = state.admin.code;
-        }
-      }, (err) => console.warn("admin listener:", err));
-
-      const u2 = db.collection("employees").onSnapshot((snap) => {
-        if (!snap.empty) {
-          state.employees = snap.docs.map(d => ({ code: d.id, ...d.data() }));
+      if (!db || !isCloudConnected) return;
+      unsubscribers.push(
+        db.collection("settings").doc("admin").onSnapshot((doc) => {
+          if (doc.exists) {
+            state.admin = { code: "1234", pass: "admin123", ...doc.data() };
+            saveLocalState();
+            const el = document.getElementById("newAdminCode");
+            if (el) el.value = state.admin.code;
+          }
+        }),
+        db.collection("employees").onSnapshot((snap) => {
+          if (!snap.empty) {
+            state.employees = snap.docs.map(d => ({ code: d.id, ...d.data() }));
+            saveLocalState();
+            renderPayroll();
+            renderPassSelect();
+          }
+        }),
+        db.collection("attendance_logs").orderBy("ts", "desc").limit(500).onSnapshot((snap) => {
+          state.logs = snap.docs.map(d => d.data());
           saveLocalState();
           renderPayroll();
-          renderPassSelect();
-        }
-      }, (err) => console.warn("employees listener:", err));
-
-      const u3 = db.collection("attendance_logs").orderBy("ts", "desc").limit(500).onSnapshot((snap) => {
-        state.logs = snap.docs.map(d => d.data());
-        saveLocalState();
-        renderPayroll();
-        renderLogs();
-      }, (err) => console.warn("logs listener:", err));
-
-      const u4 = db.collection("advances").onSnapshot((snap) => {
-        state.advances = snap.docs.map(d => d.data());
-        saveLocalState();
-        renderPayroll();
-      }, (err) => console.warn("advances listener:", err));
-
-      const u5 = db.collection("qr_codes").doc(todayStr()).onSnapshot((doc) => {
-        if (doc.exists) {
-          const data = doc.data();
-          if (data.code && data.code !== currentQr.code) {
-            currentQr = { code: data.code, expiresAt: data.expiresAt || (Date.now() + QR_INTERVAL_SEC * 1000) };
-            document.getElementById("qrDate").textContent = todayStr();
-            document.getElementById("qrCodeText").textContent = currentQr.code;
-            document.getElementById("scanQrInput").value = currentQr.code;
-            renderQrVisual(currentQr.code);
+          renderLogs();
+        }),
+        db.collection("advances").onSnapshot((snap) => {
+          state.advances = snap.docs.map(d => d.data());
+          saveLocalState();
+          renderPayroll();
+        }),
+        db.collection("qr_codes").doc(todayStr()).onSnapshot((doc) => {
+          if (doc.exists) {
+            const data = doc.data();
+            if (data.code && data.code !== currentQr.code) {
+              currentQr = { code: data.code, expiresAt: data.expiresAt || (Date.now() + QR_INTERVAL_SEC * 1000) };
+              document.getElementById("qrDate").textContent = todayStr();
+              document.getElementById("qrCodeText").textContent = currentQr.code;
+              document.getElementById("scanQrInput").value = currentQr.code;
+              renderQrVisual(currentQr.code);
+            }
           }
-        }
-      }, (err) => console.warn("qr listener:", err));
-
-      unsubscribers.push(u1, u2, u3, u4, u5);
+        })
+      );
     }
 
     async function login() {
       const code = document.getElementById("loginCode").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
-      const fbEmail = document.getElementById("fbEmail").value.trim();
+      const fbEmail = document.getElementById("fbEmail").value.trim().toLowerCase();
       const fbPass = document.getElementById("fbPass").value.trim();
       const msg = document.getElementById("loginMsg");
       msg.innerHTML = "";
 
-      if (fbEmail && fbPass && auth) {
-        try {
-          await auth.signInWithEmailAndPassword(fbEmail, fbPass);
-          const adminDoc = await db.collection("settings").doc("admin").get();
-          if (adminDoc.exists) {
-            state.admin = { code: "1234", pass: "admin123", ...adminDoc.data() };
-            saveLocalState();
-          }
-        } catch (err) {
-          msg.innerHTML = `<div class="msg msg-err">تنبيه Firebase Auth: ${err.message}</div>`;
+      if (!fbEmail || !fbPass || !auth) {
+        msg.innerHTML = '<div class="msg msg-err">يجب إدخال بريد وكلمة سر حساب Firebase Auth للدخول.</div>';
+        return;
+      }
+
+      if (fbEmail !== ALLOWED_ADMIN_EMAIL) {
+        msg.innerHTML = '<div class="msg msg-err">هذا الحساب غير مصرح له بالدخول كأدمن.</div>';
+        return;
+      }
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(fbEmail, fbPass);
+        if (!cred.user || (cred.user.email || "").toLowerCase() !== ALLOWED_ADMIN_EMAIL) {
+          await auth.signOut().catch(() => {});
+          msg.innerHTML = '<div class="msg msg-err">حساب غير مصرح له.</div>';
+          return;
         }
+        const adminDoc = await db.collection("settings").doc("admin").get();
+        if (adminDoc.exists) {
+          state.admin = { code: "1234", pass: "admin123", ...adminDoc.data() };
+          saveLocalState();
+        }
+      } catch (err) {
+        msg.innerHTML = `<div class="msg msg-err">رفض الدخول من Firebase Auth: ${err.message}</div>`;
+        return;
       }
 
       const adminCode = (state.admin && state.admin.code) || "1234";
       const adminPass = (state.admin && state.admin.pass) || "admin123";
-
       if (code !== adminCode || pass !== adminPass) {
-        msg.innerHTML = '<div class="msg msg-err">الكود أو كلمة المرور غير صحيحة.</div>';
+        if (auth.currentUser) await auth.signOut().catch(() => {});
+        msg.innerHTML = '<div class="msg msg-err">كود أو كلمة مرور الأدمن غير صحيحة.</div>';
         return;
       }
 
@@ -475,12 +474,8 @@
     }
 
     function logout() {
-      stopRealtimeListeners();
-      if (auth && isCloudConnected) auth.signOut().catch(() => {});
-      clearInterval(qrTimer);
-      document.getElementById("appSection").classList.add("hidden");
-      document.getElementById("loginCard").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.add("hidden");
+      if (auth) auth.signOut().catch(() => {});
+      lockAppUI();
     }
 
     function switchTab(tabId, btn) {
@@ -511,6 +506,11 @@
       const newPass = document.getElementById("newAdminPass").value.trim();
       const msg = document.getElementById("passMsg");
 
+      if (!isCloudConnected || !db) {
+        msg.innerHTML = '<div class="msg msg-err">يجب تسجيل الدخول بحساب Firebase Auth أولاً لتثبيت التعديل.</div>';
+        return;
+      }
+
       const currentSavedPass = (state.admin && state.admin.pass) || "admin123";
       if (curPass !== currentSavedPass) {
         msg.innerHTML = '<div class="msg msg-err">كلمة المرور الحالية غير صحيحة.</div>';
@@ -522,20 +522,14 @@
       }
 
       const updatedAdmin = { code: newCode, pass: newPass, updatedAt: new Date().toISOString() };
-      state.admin = updatedAdmin;
-      saveLocalState();
-
-      if (isCloudConnected && db) {
-        try {
-          await db.collection("settings").doc("admin").set(updatedAdmin, { merge: true });
-          msg.innerHTML = '<div class="msg msg-ok">تم تثبيت كود وكلمة مرور الأدمن في السحابة وكل الأجهزة.</div>';
-        } catch (e) {
-          msg.innerHTML = `<div class="msg msg-err">تعذر الحفظ في السحابة: ${e.message}</div>`;
-        }
-      } else {
-        msg.innerHTML = '<div class="msg msg-err">تم الحفظ محلياً فقط (سجّل دخول Firebase Auth لتثبيتها للجميع).</div>';
+      try {
+        await db.collection("settings").doc("admin").set(updatedAdmin, { merge: true });
+        state.admin = updatedAdmin;
+        saveLocalState();
+        msg.innerHTML = '<div class="msg msg-ok">تم تثبيت كود وكلمة مرور الأدمن في السحابة وكل الأجهزة.</div>';
+      } catch (e) {
+        msg.innerHTML = `<div class="msg msg-err">تعذر الحفظ في السحابة: ${e.message}</div>`;
       }
-
       document.getElementById("curAdminPass").value = "";
       document.getElementById("newAdminPass").value = "";
     }
@@ -544,56 +538,41 @@
       const code = document.getElementById("passEmpSelect").value;
       const newPass = document.getElementById("newEmpPass").value.trim();
       const msg = document.getElementById("passMsg");
-
       const emp = state.employees.find(e => e.code === code);
-      if (!emp) {
-        msg.innerHTML = '<div class="msg msg-err">اختر موظفاً صحيحاً.</div>';
+
+      if (!isCloudConnected || !db) {
+        msg.innerHTML = '<div class="msg msg-err">يجب تسجيل الدخول بحساب Firebase Auth أولاً لتثبيت التعديل.</div>';
         return;
       }
-      if (newPass.length < 4) {
-        msg.innerHTML = '<div class="msg msg-err">كلمة مرور الموظف يجب ألا تقل عن 4 أحرف/أرقام.</div>';
+      if (!emp || newPass.length < 4) {
+        msg.innerHTML = '<div class="msg msg-err">اختر موظفاً وأدخل كلمة مرور لا تقل عن 4 أحرف/أرقام.</div>';
         return;
       }
-
-      emp.pass = newPass;
-      saveLocalState();
-
-      if (isCloudConnected && db) {
-        try {
-          await db.collection("employees").doc(code).set({ pass: newPass, updatedAt: new Date().toISOString() }, { merge: true });
-          msg.innerHTML = `<div class="msg msg-ok">تم تثبيت كلمة مرور ${emp.name} في السحابة وكل الأجهزة.</div>`;
-        } catch (e) {
-          msg.innerHTML = `<div class="msg msg-err">تعذر الحفظ في السحابة: ${e.message}</div>`;
-        }
-      } else {
-        msg.innerHTML = '<div class="msg msg-err">تم الحفظ محلياً فقط (سجّل دخول Firebase Auth لتثبيتها للجميع).</div>';
+      try {
+        await db.collection("employees").doc(code).set({ pass: newPass, updatedAt: new Date().toISOString() }, { merge: true });
+        emp.pass = newPass;
+        saveLocalState();
+        msg.innerHTML = `<div class="msg msg-ok">تم تثبيت كلمة مرور ${emp.name} في السحابة وكل الأجهزة.</div>`;
+      } catch (e) {
+        msg.innerHTML = `<div class="msg msg-err">تعذر الحفظ في السحابة: ${e.message}</div>`;
       }
-
       document.getElementById("newEmpPass").value = "";
     }
 
     function renderQrVisual(text) {
       const img = document.getElementById("qrImg");
       const canvas = document.getElementById("qrCanvas");
-      const url = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(text)}`;
-
       canvas.classList.add("hidden");
       img.classList.remove("hidden");
-      img.src = url;
-
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(text)}`;
       img.onerror = () => {
         img.classList.add("hidden");
         canvas.classList.remove("hidden");
         const ctx = canvas.getContext("2d");
         canvas.width = 230; canvas.height = 230;
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(0, 0, 230, 230);
-        ctx.strokeStyle = "#0f1f3d";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(10, 10, 210, 210);
-        ctx.fillStyle = "#0f1f3d";
-        ctx.font = "bold 13px monospace";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 230, 230);
+        ctx.strokeStyle = "#0f1f3d"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 210, 210);
+        ctx.fillStyle = "#0f1f3d"; ctx.font = "bold 13px monospace"; ctx.textAlign = "center";
         ctx.fillText("QR OFFLINE", 115, 95);
         ctx.fillText(text.slice(0, 18), 115, 120);
         ctx.fillText(text.slice(18), 115, 140);
@@ -601,26 +580,19 @@
     }
 
     async function rotateQr(manual = false) {
+      if (!isCloudConnected || !db) return;
       const ymd = todayStr().replace(/-/g, "");
       const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
       const code = `MLW-${ymd}-${Date.now().toString().slice(-4)}-${rand}`;
       currentQr = { code, expiresAt: Date.now() + QR_INTERVAL_SEC * 1000 };
-
       document.getElementById("qrDate").textContent = todayStr();
       document.getElementById("qrCodeText").textContent = code;
       document.getElementById("scanQrInput").value = code;
       renderQrVisual(code);
-
-      if (isCloudConnected && db) {
-        try {
-          await db.collection("qr_codes").doc(todayStr()).set({
-            code, updatedAt: new Date().toISOString(), expiresAt: currentQr.expiresAt
-          }, { merge: true });
-        } catch (_) {}
-      }
-      if (manual) {
-        document.getElementById("qrMsg").innerHTML = '<div class="msg msg-ok">تم توليد رمز جديد ومزامنته مع السحابة.</div>';
-      }
+      try {
+        await db.collection("qr_codes").doc(todayStr()).set({ code, updatedAt: new Date().toISOString(), expiresAt: currentQr.expiresAt }, { merge: true });
+      } catch (_) {}
+      if (manual) document.getElementById("qrMsg").innerHTML = '<div class="msg msg-ok">تم توليد رمز جديد ومزامنته.</div>';
     }
 
     function startQrLoop() {
@@ -628,9 +600,7 @@
       clearInterval(qrTimer);
       qrTimer = setInterval(() => {
         const rem = Math.max(0, Math.floor((currentQr.expiresAt - Date.now()) / 1000));
-        const m = String(Math.floor(rem / 60)).padStart(2, "0");
-        const s = String(rem % 60).padStart(2, "0");
-        document.getElementById("qrCountdown").textContent = `${m}:${s}`;
+        document.getElementById("qrCountdown").textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
         if (rem <= 0) rotateQr(false);
       }, 1000);
     }
@@ -641,144 +611,64 @@
       const qr = document.getElementById("scanQrInput").value.trim();
       const type = document.getElementById("scanType").value;
       const msg = document.getElementById("scanMsg");
-
+      if (!isCloudConnected || !db) return (msg.innerHTML = '<div class="msg msg-err">يجب تسجيل الدخول بحساب Firebase Auth أولاً.</div>');
       const emp = state.employees.find(e => e.code === code);
-      if (!emp) {
-        msg.innerHTML = '<div class="msg msg-err">كود الموظف غير موجود.</div>';
-        return;
-      }
-      if (empPass && emp.pass && empPass !== emp.pass) {
-        msg.innerHTML = '<div class="msg msg-err">كلمة سر الموظف غير صحيحة.</div>';
-        return;
-      }
-      if (qr !== currentQr.code) {
-        msg.innerHTML = '<div class="msg msg-err">الرمز غير مطابق للرمز النشط حالياً.</div>';
-        return;
-      }
+      if (!emp) return (msg.innerHTML = '<div class="msg msg-err">كود الموظف غير موجود.</div>');
+      if (empPass && emp.pass && empPass !== emp.pass) return (msg.innerHTML = '<div class="msg msg-err">كلمة سر الموظف غير صحيحة.</div>');
+      if (qr !== currentQr.code) return (msg.innerHTML = '<div class="msg msg-err">الرمز غير مطابق للرمز النشط.</div>');
 
       const now = new Date();
-      const entry = {
-        date: todayStr(),
-        time: now.toTimeString().slice(0, 8),
-        ts: now.getTime(),
-        code: emp.code,
-        name: emp.name,
-        type,
-        qr
-      };
-
-      if (isCloudConnected && db) {
-        try {
-          await db.collection("attendance_logs").add(entry);
-          msg.innerHTML = `<div class="msg msg-ok">تم تسجيل ${type === "IN" ? "حضور (أُضيف يوم)" : "انصراف"} للموظف ${emp.name} ومزامنته.</div>`;
-          return;
-        } catch (e) {
-          msg.innerHTML = `<div class="msg msg-err">خطأ في الحفظ السحابي: ${e.message}</div>`;
-          return;
-        }
-      }
-
-      state.logs.unshift(entry);
-      saveLocalState();
-      msg.innerHTML = `<div class="msg msg-ok">تم تسجيل ${type === "IN" ? "حضور (أُضيف يوم)" : "انصراف"} محلياً.</div>`;
-      renderPayroll();
-      renderLogs();
+      const entry = { date: todayStr(), time: now.toTimeString().slice(0, 8), ts: now.getTime(), code: emp.code, name: emp.name, type, qr };
+      try {
+        await db.collection("attendance_logs").add(entry);
+        msg.innerHTML = `<div class="msg msg-ok">تم تسجيل ${type === "IN" ? "حضور" : "انصراف"} لـ ${emp.name}.</div>`;
+      } catch (e) { return (msg.innerHTML = `<div class="msg msg-err">${e.message}</div>`); }
     }
 
     async function addEmployee() {
+      if (!isCloudConnected || !db) return;
       const code = document.getElementById("empCode").value.trim();
       const name = document.getElementById("empName").value.trim();
       const salary = Number(document.getElementById("empSalary").value || 0);
       if (!code || !name || salary <= 0) return;
-
       const existing = state.employees.find(e => e.code === code);
       const emp = { code, name, salary, pass: (existing && existing.pass) || "1234" };
-
-      if (isCloudConnected && db) {
-        await db.collection("employees").doc(code).set(emp, { merge: true });
-      } else {
-        const idx = state.employees.findIndex(e => e.code === code);
-        if (idx >= 0) state.employees[idx] = emp;
-        else state.employees.push(emp);
-        saveLocalState();
-        renderPayroll();
-        renderPassSelect();
-      }
+      await db.collection("employees").doc(code).set(emp, { merge: true });
     }
 
     async function addAdvance() {
+      if (!isCloudConnected || !db) return;
       const code = document.getElementById("advCode").value.trim();
       const amount = Number(document.getElementById("advAmount").value || 0);
       const month = document.getElementById("monthInput").value || currentMonthStr();
       if (!code || amount <= 0) return;
-
       const adv = { code, month, amount, date: todayStr(), ts: Date.now() };
-      if (isCloudConnected && db) {
-        await db.collection("advances").add(adv);
-      } else {
-        state.advances.push(adv);
-        saveLocalState();
-        renderPayroll();
-      }
+      await db.collection("advances").add(adv);
     }
 
     function renderPayroll() {
       const month = document.getElementById("monthInput").value || currentMonthStr();
       const basis = document.getElementById("dayBasis").value || "30";
       const totalDays = basis === "month" ? daysInMonth(month) : 30;
-
       const tbody = document.getElementById("payrollBody");
       const kpis = document.getElementById("payrollKpis");
       if (!tbody || !kpis) return;
       tbody.innerHTML = "";
-
       let sumEarned = 0, sumDed = 0, sumAdv = 0, sumNet = 0;
 
       state.employees.forEach(emp => {
-        const presentDates = new Set(
-          state.logs
-            .filter(l => l.code === emp.code && l.type === "IN" && l.date && l.date.startsWith(month))
-            .map(l => l.date)
-        );
-        const presentDays = presentDates.size;
+        const presentDays = new Set(state.logs.filter(l => l.code === emp.code && l.type === "IN" && l.date && l.date.startsWith(month)).map(l => l.date)).size;
         const absentDays = Math.max(0, totalDays - presentDays);
-
         const dayRate = Number(emp.salary || 0) / totalDays;
         const earned = presentDays * dayRate;
         const absenceDeduction = absentDays * dayRate;
-        const advances = state.advances
-          .filter(a => a.code === emp.code && a.month === month)
-          .reduce((acc, a) => acc + Number(a.amount || 0), 0);
-
+        const advances = state.advances.filter(a => a.code === emp.code && a.month === month).reduce((acc, a) => acc + Number(a.amount || 0), 0);
         const net = Math.max(0, earned - advances);
-
-        sumEarned += earned;
-        sumDed += absenceDeduction;
-        sumAdv += advances;
-        sumNet += net;
-
-        tbody.insertAdjacentHTML("beforeend", `
-          <tr>
-            <td>${emp.code}</td>
-            <td>${emp.name}</td>
-            <td>${Number(emp.salary || 0).toFixed(0)}</td>
-            <td>${dayRate.toFixed(1)}</td>
-            <td><strong>${presentDays}</strong> / ${totalDays}</td>
-            <td style="color:var(--err)">${absentDays}</td>
-            <td style="color:var(--ok)">${earned.toFixed(0)}</td>
-            <td style="color:var(--err)">${absenceDeduction.toFixed(0)}</td>
-            <td>${advances.toFixed(0)}</td>
-            <td><strong>${net.toFixed(0)} ج.م</strong></td>
-          </tr>
-        `);
+        sumEarned += earned; sumDed += absenceDeduction; sumAdv += advances; sumNet += net;
+        tbody.insertAdjacentHTML("beforeend", `<tr><td>${emp.code}</td><td>${emp.name}</td><td>${Number(emp.salary || 0).toFixed(0)}</td><td>${dayRate.toFixed(1)}</td><td><strong>${presentDays}</strong> / ${totalDays}</td><td style="color:var(--err)">${absentDays}</td><td style="color:var(--ok)">${earned.toFixed(0)}</td><td style="color:var(--err)">${absenceDeduction.toFixed(0)}</td><td>${advances.toFixed(0)}</td><td><strong>${net.toFixed(0)} ج.م</strong></td></tr>`);
       });
 
-      kpis.innerHTML = `
-        <div class="kpi"><small>إجمالي مستحق الحضور</small><strong>${sumEarned.toFixed(0)} ج.م</strong></div>
-        <div class="kpi"><small>إجمالي خصم الغياب</small><strong>${sumDed.toFixed(0)} ج.م</strong></div>
-        <div class="kpi"><small>إجمالي السلف</small><strong>${sumAdv.toFixed(0)} ج.م</strong></div>
-        <div class="kpi"><small>صافي الرواتب المستحقة</small><strong>${sumNet.toFixed(0)} ج.م</strong></div>
-      `;
+      kpis.innerHTML = `<div class="kpi"><small>إجمالي مستحق الحضور</small><strong>${sumEarned.toFixed(0)} ج.م</strong></div><div class="kpi"><small>إجمالي خصم الغياب</small><strong>${sumDed.toFixed(0)} ج.م</strong></div><div class="kpi"><small>إجمالي السلف</small><strong>${sumAdv.toFixed(0)} ج.م</strong></div><div class="kpi"><small>صافي الرواتب المستحقة</small><strong>${sumNet.toFixed(0)} ج.م</strong></div>`;
     }
 
     function renderLogs() {
@@ -786,16 +676,7 @@
       if (!tbody) return;
       tbody.innerHTML = "";
       state.logs.slice(0, 100).forEach(l => {
-        tbody.insertAdjacentHTML("beforeend", `
-          <tr>
-            <td>${l.date || ""}</td>
-            <td>${l.time || ""}</td>
-            <td>${l.code || ""}</td>
-            <td>${l.name || ""}</td>
-            <td>${l.type === "IN" ? "حضور" : "انصراف"}</td>
-            <td><code>${l.qr || ""}</code></td>
-          </tr>
-        `);
+        tbody.insertAdjacentHTML("beforeend", `<tr><td>${l.date || ""}</td><td>${l.time || ""}</td><td>${l.code || ""}</td><td>${l.name || ""}</td><td>${l.type === "IN" ? "حضور" : "انصراف"}</td><td><code>${l.qr || ""}</code></td></tr>`);
       });
     }
 
