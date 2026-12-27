@@ -80,7 +80,7 @@
       <small>نظام الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم</small>
     </div>
     <div class="row" style="align-items:center">
-      <span id="connBadge" class="badge badge-err">جاري الاتصال...</span>
+      <span id="connBadge" class="badge badge-err">وضع محلي</span>
       <button id="logoutBtn" class="danger hidden" onclick="logout()">خروج</button>
     </div>
   </header>
@@ -121,6 +121,7 @@
         <button class="tab-btn active" data-tab="qrTab" onclick="switchTab('qrTab', this)">QR اليوم (كل 5 دقائق)</button>
         <button class="tab-btn" data-tab="scanTab" onclick="switchTab('scanTab', this)">مسح الكود للموظف</button>
         <button class="tab-btn" data-tab="payrollTab" onclick="switchTab('payrollTab', this)">الموظفين والرواتب</button>
+        <button class="tab-btn" data-tab="passTab" onclick="switchTab('passTab', this)">تعديل كلمات السر</button>
         <button class="tab-btn" data-tab="logsTab" onclick="switchTab('logsTab', this)">سجل الحضور</button>
       </div>
 
@@ -229,6 +230,40 @@
         </div>
       </div>
 
+      <!-- تبويب تعديل كلمات السر -->
+      <div id="passTab" class="card hidden">
+        <h3 style="margin-top:0">تعديل كلمة مرور الأدمن</h3>
+        <div class="row" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+          <div>
+            <label>كود الأدمن الجديد</label>
+            <input id="newAdminCode" placeholder="1234" />
+          </div>
+          <div>
+            <label>كلمة مرور الأدمن الحالية</label>
+            <input id="curAdminPass" type="password" placeholder="admin123" />
+          </div>
+          <div>
+            <label>كلمة مرور الأدمن الجديدة</label>
+            <input id="newAdminPass" type="password" placeholder="كلمة سر جديدة" />
+          </div>
+          <button class="gold" onclick="updateAdminPassword()">حفظ بيانات الأدمن</button>
+        </div>
+
+        <h3 style="margin-top:0">تعديل كلمة مرور موظف</h3>
+        <div class="row">
+          <div>
+            <label>اختر الموظف</label>
+            <select id="passEmpSelect"></select>
+          </div>
+          <div>
+            <label>كلمة المرور الجديدة للموظف</label>
+            <input id="newEmpPass" type="password" placeholder="كلمة سر الموظف" />
+          </div>
+          <button class="primary" onclick="updateEmployeePassword()">تحديث كلمة سر الموظف</button>
+        </div>
+        <div id="passMsg"></div>
+      </div>
+
       <!-- تبويب سجل الحضور -->
       <div id="logsTab" class="card hidden">
         <h3 style="margin-top:0">سجل الحضور والانصراف</h3>
@@ -281,16 +316,21 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.admin) parsed.admin = { code: "1234", pass: "admin123" };
+          return parsed;
+        }
       } catch (_) {}
       return {
+        admin: { code: "1234", pass: "admin123" },
         employees: [
-          { code: "101", name: "ياسين", salary: 6000 },
-          { code: "102", name: "علي", salary: 6000 },
-          { code: "103", name: "بدر", salary: 5500 }
+          { code: "101", name: "ياسين", salary: 6000, pass: "1234" },
+          { code: "102", name: "علي", salary: 6000, pass: "1234" },
+          { code: "103", name: "بدر", salary: 5500, pass: "1234" }
         ],
         logs: [],
-        advances: [] // { code, month, amount, date }
+        advances: []
       };
     }
 
@@ -299,8 +339,7 @@
     }
 
     function todayStr() {
-      const d = new Date();
-      return d.toISOString().slice(0, 10);
+      return new Date().toISOString().slice(0, 10);
     }
 
     function currentMonthStr() {
@@ -338,17 +377,20 @@
     async function syncFromCloud() {
       if (!isCloudConnected || !db) return;
       try {
-        const [empSnap, logSnap, advSnap] = await Promise.all([
+        const [empSnap, logSnap, advSnap, settingsSnap] = await Promise.all([
           db.collection("employees").get(),
           db.collection("attendance_logs").orderBy("ts", "desc").limit(500).get(),
-          db.collection("advances").get()
+          db.collection("advances").get(),
+          db.collection("settings").doc("admin").get()
         ]);
         if (!empSnap.empty) state.employees = empSnap.docs.map(d => d.data());
         if (!logSnap.empty) state.logs = logSnap.docs.map(d => d.data());
         if (!advSnap.empty) state.advances = advSnap.docs.map(d => d.data());
+        if (settingsSnap.exists) state.admin = settingsSnap.data();
         saveLocalState();
         renderPayroll();
         renderLogs();
+        renderPassSelect();
       } catch (e) {
         console.warn("Cloud sync warning:", e);
       }
@@ -362,7 +404,10 @@
       const msg = document.getElementById("loginMsg");
       msg.innerHTML = "";
 
-      if (code !== "1234" || pass !== "admin123") {
+      const adminCode = (state.admin && state.admin.code) || "1234";
+      const adminPass = (state.admin && state.admin.pass) || "admin123";
+
+      if (code !== adminCode || pass !== adminPass) {
         msg.innerHTML = '<div class="msg msg-err">الكود أو كلمة المرور غير صحيحة.</div>';
         return;
       }
@@ -379,9 +424,11 @@
       document.getElementById("appSection").classList.remove("hidden");
       document.getElementById("logoutBtn").classList.remove("hidden");
       document.getElementById("monthInput").value = currentMonthStr();
+      document.getElementById("newAdminCode").value = adminCode;
       startQrLoop();
       renderPayroll();
       renderLogs();
+      renderPassSelect();
     }
 
     function logout() {
@@ -399,9 +446,73 @@
       if (btn) btn.classList.add("active");
       if (tabId === "payrollTab") renderPayroll();
       if (tabId === "logsTab") renderLogs();
+      if (tabId === "passTab") renderPassSelect();
     }
 
-    // توليد QR مضمون (صورة خارجية + رسم احتياطي)
+    function renderPassSelect() {
+      const sel = document.getElementById("passEmpSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      state.employees.forEach(emp => {
+        const opt = document.createElement("option");
+        opt.value = emp.code;
+        opt.textContent = `${emp.code} — ${emp.name}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function updateAdminPassword() {
+      const newCode = document.getElementById("newAdminCode").value.trim();
+      const curPass = document.getElementById("curAdminPass").value.trim();
+      const newPass = document.getElementById("newAdminPass").value.trim();
+      const msg = document.getElementById("passMsg");
+
+      const currentSavedPass = (state.admin && state.admin.pass) || "admin123";
+      if (curPass !== currentSavedPass) {
+        msg.innerHTML = '<div class="msg msg-err">كلمة المرور الحالية غير صحيحة.</div>';
+        return;
+      }
+      if (!newCode || newPass.length < 4) {
+        msg.innerHTML = '<div class="msg msg-err">أدخل كود أدمن وكلمة مرور جديدة لا تقل عن 4 أحرف/أرقام.</div>';
+        return;
+      }
+
+      state.admin = { code: newCode, pass: newPass };
+      saveLocalState();
+      if (isCloudConnected && db) {
+        db.collection("settings").doc("admin").set(state.admin).catch(() => {});
+      }
+
+      document.getElementById("curAdminPass").value = "";
+      document.getElementById("newAdminPass").value = "";
+      msg.innerHTML = '<div class="msg msg-ok">تم تحديث كود وكلمة مرور الأدمن وحفظها بنجاح.</div>';
+    }
+
+    function updateEmployeePassword() {
+      const code = document.getElementById("passEmpSelect").value;
+      const newPass = document.getElementById("newEmpPass").value.trim();
+      const msg = document.getElementById("passMsg");
+
+      const emp = state.employees.find(e => e.code === code);
+      if (!emp) {
+        msg.innerHTML = '<div class="msg msg-err">اختر موظفاً صحيحاً.</div>';
+        return;
+      }
+      if (newPass.length < 4) {
+        msg.innerHTML = '<div class="msg msg-err">كلمة مرور الموظف يجب ألا تقل عن 4 أحرف/أرقام.</div>';
+        return;
+      }
+
+      emp.pass = newPass;
+      saveLocalState();
+      if (isCloudConnected && db) {
+        db.collection("employees").doc(code).set(emp).catch(() => {});
+      }
+
+      document.getElementById("newEmpPass").value = "";
+      msg.innerHTML = `<div class="msg msg-ok">تم تحديث كلمة مرور الموظف ${emp.name} بنجاح.</div>`;
+    }
+
     function renderQrVisual(text) {
       const img = document.getElementById("qrImg");
       const canvas = document.getElementById("qrCanvas");
@@ -510,7 +621,8 @@
       if (!code || !name || salary <= 0) return;
 
       const idx = state.employees.findIndex(e => e.code === code);
-      const emp = { code, name, salary };
+      const existingPass = idx >= 0 ? (state.employees[idx].pass || "1234") : "1234";
+      const emp = { code, name, salary, pass: existingPass };
       if (idx >= 0) state.employees[idx] = emp;
       else state.employees.push(emp);
 
@@ -519,6 +631,7 @@
         db.collection("employees").doc(code).set(emp).catch(() => {});
       }
       renderPayroll();
+      renderPassSelect();
     }
 
     function addAdvance() {
