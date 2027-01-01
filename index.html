@@ -50,6 +50,9 @@
     input, select, button {
       padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: .92rem;
     }
+    .pass-wrap { display: flex; gap: 6px; align-items: center; }
+    .pass-wrap input { flex: 1; min-width: 0; }
+    .eye-btn { background: #f1f5f9; color: var(--navy); cursor: pointer; font-weight: 700; }
     button.primary { background: var(--navy); color: #fff; border: none; cursor: pointer; font-weight: 700; }
     button.gold { background: var(--gold); color: #111; border: none; cursor: pointer; font-weight: 700; }
     button.danger { background: var(--err); color: #fff; border: none; cursor: pointer; font-weight: 700; }
@@ -85,7 +88,7 @@
   </header>
 
   <div class="container">
-    <div id="loginCard" class="card" style="max-width:520px;margin:30px auto;">
+    <div id="loginCard" class="card" style="max-width:540px;margin:30px auto;">
       <h2 style="margin-top:0">تسجيل الدخول</h2>
       <div class="row">
         <div style="flex:1;min-width:180px">
@@ -94,7 +97,10 @@
         </div>
         <div style="flex:1;min-width:180px">
           <label>كلمة المرور</label>
-          <input id="loginPass" type="password" value="admin123" />
+          <div class="pass-wrap">
+            <input id="loginPass" type="password" value="admin123" />
+            <button type="button" class="eye-btn" onclick="togglePass('loginPass', this)">إظهار</button>
+          </div>
         </div>
       </div>
       <div class="row" style="margin-top:10px">
@@ -102,13 +108,17 @@
           <label>بريد الأدمن في Firebase Auth</label>
           <input id="fbEmail" value="admin@mlw-lighting.local" />
         </div>
-        <div style="flex:1;min-width:180px">
+        <div style="flex:1;min-width:200px">
           <label>كلمة سر حساب Firebase Auth</label>
-          <input id="fbPass" type="password" placeholder="أدخل كلمة السر" />
+          <div class="pass-wrap">
+            <input id="fbPass" type="password" placeholder="أدخل كلمة السر" onkeydown="if(event.key==='Enter')login()" />
+            <button type="button" class="eye-btn" onclick="togglePass('fbPass', this)">إظهار</button>
+          </div>
         </div>
       </div>
-      <div style="margin-top:12px">
+      <div class="row" style="margin-top:12px">
         <button class="gold" onclick="login()">دخول</button>
+        <button type="button" class="eye-btn" onclick="clearLocalCache()">تصفير الكاش المحلي</button>
       </div>
       <div id="loginMsg"></div>
     </div>
@@ -288,7 +298,7 @@
 
   <script>
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyD3g66jO_A0eStvwfZQfhlikF4bYWahKA4",
+      apiKey: "حط_هنا_API_KEY_الجديد_من_Firebase",
       authDomain: "mlw-lighting-attendance.firebaseapp.com",
       projectId: "mlw-lighting-attendance",
       storageBucket: "mlw-lighting-attendance.firebasestorage.app",
@@ -298,12 +308,26 @@
     };
 
     const ALLOWED_ADMIN_EMAIL = "admin@mlw-lighting.local";
-    const STORAGE_KEY = "mlw_attendance_state_v4";
+    const STORAGE_KEY = "mlw_attendance_state_v5";
     const QR_INTERVAL_SEC = 300;
 
     let db = null, auth = null, isCloudConnected = false, unsubscribers = [], qrTimer = null;
     let currentQr = { code: "", expiresAt: 0 };
     let state = loadLocalState();
+
+    function togglePass(id, btn) {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      btn.textContent = isPwd ? "إخفاء" : "إظهار";
+    }
+
+    function clearLocalCache() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadLocalState();
+      document.getElementById("loginMsg").innerHTML = '<div class="msg msg-ok">تم تصفير الكاش المحلي.</div>';
+    }
 
     function loadLocalState() {
       try {
@@ -426,6 +450,11 @@
       const fbPass = document.getElementById("fbPass").value.trim();
       const msg = document.getElementById("loginMsg");
       msg.innerHTML = "";
+
+      if (DEFAULT_FIREBASE_CONFIG.apiKey.includes("حط_هنا")) {
+        msg.innerHTML = '<div class="msg msg-err">مفتاح apiKey لم يُحدّث بعد داخل الكود. انسخه من Firebase Console → Project settings → General.</div>';
+        return;
+      }
 
       if (!fbEmail || !fbPass || !auth) {
         msg.innerHTML = '<div class="msg msg-err">يجب إدخال بريد وكلمة سر حساب Firebase Auth للدخول.</div>';
