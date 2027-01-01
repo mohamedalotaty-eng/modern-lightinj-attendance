@@ -33,7 +33,7 @@
     .badge { padding: 5px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
     .badge-ok { background: #dcfce7; color: var(--ok); }
     .badge-err { background: #fee2e2; color: var(--err); }
-    .container { max-width: 1160px; margin: 18px auto; padding: 0 14px 54px; }
+    .container { max-width: 1180px; margin: 18px auto; padding: 0 14px 56px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 16px; margin-bottom: 14px;
@@ -59,10 +59,10 @@
     .qr-box {
       display: flex; flex-direction: column; align-items: center; gap: 10px;
       padding: 18px; border: 2px dashed var(--gold); border-radius: 12px; background: var(--gold-soft);
-      max-width: 380px; margin: 12px auto; text-align: center;
+      max-width: 390px; margin: 12px auto; text-align: center;
     }
     .qr-box img, .qr-box canvas { width: 230px; height: 230px; background: #fff; padding: 8px; border-radius: 8px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi { background: var(--gold-soft); border: 1px solid #ecd79a; border-radius: 10px; padding: 12px; }
     .kpi small { color: var(--muted); display: block; font-size: .8rem; }
     .kpi strong { font-size: 1.15rem; color: var(--navy); }
@@ -82,51 +82,131 @@
       <small>نظام الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم</small>
     </div>
     <div class="row" style="align-items:center">
+      <span id="roleBadge" class="badge badge-err">غير مسجل</span>
       <span id="connBadge" class="badge badge-err">غير متصل (مطلوب Auth)</span>
       <button id="logoutBtn" class="danger hidden" onclick="logout()">خروج</button>
     </div>
   </header>
 
   <div class="container">
-    <div id="loginCard" class="card" style="max-width:540px;margin:30px auto;">
+    <!-- شاشة الدخول الموحدة (أدمن أو موظف) -->
+    <div id="loginCard" class="card" style="max-width:580px;margin:26px auto;">
       <h2 style="margin-top:0">تسجيل الدخول</h2>
-      <div class="row">
-        <div style="flex:1;min-width:180px">
-          <label>الكود الوظيفي أو كود الأدمن</label>
-          <input id="loginCode" value="1234" />
+      <div class="tabs" style="margin-bottom:12px">
+        <button type="button" id="modeAdminBtn" class="tab-btn active" onclick="setLoginMode('admin')">دخول الأدمن</button>
+        <button type="button" id="modeEmpBtn" class="tab-btn" onclick="setLoginMode('employee')">دخول الموظف (تسجيل حضور + رصيدي)</button>
+      </div>
+
+      <div id="adminLoginFields">
+        <div class="row">
+          <div style="flex:1;min-width:180px">
+            <label>كود الأدمن</label>
+            <input id="loginCode" value="1234" />
+          </div>
+          <div style="flex:1;min-width:180px">
+            <label>كلمة مرور الأدمن</label>
+            <div class="pass-wrap">
+              <input id="loginPass" type="password" value="admin123" />
+              <button type="button" class="eye-btn" onclick="togglePass('loginPass', this)">إظهار</button>
+            </div>
+          </div>
         </div>
-        <div style="flex:1;min-width:180px">
-          <label>كلمة المرور</label>
-          <div class="pass-wrap">
-            <input id="loginPass" type="password" value="admin123" />
-            <button type="button" class="eye-btn" onclick="togglePass('loginPass', this)">إظهار</button>
+        <div class="row" style="margin-top:10px">
+          <div style="flex:1;min-width:210px">
+            <label>بريد الأدمن في Firebase Auth</label>
+            <input id="fbEmail" value="admin@mlw-lighting.local" />
+          </div>
+          <div style="flex:1;min-width:210px">
+            <label>كلمة سر حساب Firebase Auth</label>
+            <div class="pass-wrap">
+              <input id="fbPass" type="password" placeholder="أدخل كلمة السر" onkeydown="if(event.key==='Enter')login()" />
+              <button type="button" class="eye-btn" onclick="togglePass('fbPass', this)">إظهار</button>
+            </div>
           </div>
         </div>
       </div>
-      <div class="row" style="margin-top:10px">
-        <div style="flex:1;min-width:200px">
-          <label>بريد الأدمن في Firebase Auth</label>
-          <input id="fbEmail" value="admin@mlw-lighting.local" />
-        </div>
-        <div style="flex:1;min-width:200px">
-          <label>كلمة سر حساب Firebase Auth</label>
-          <div class="pass-wrap">
-            <input id="fbPass" type="password" placeholder="أدخل كلمة السر" onkeydown="if(event.key==='Enter')login()" />
-            <button type="button" class="eye-btn" onclick="togglePass('fbPass', this)">إظهار</button>
+
+      <div id="empLoginFields" class="hidden">
+        <div class="row">
+          <div style="flex:1;min-width:180px">
+            <label>كود الموظف</label>
+            <input id="empLoginCode" placeholder="مثال: 101" />
+          </div>
+          <div style="flex:1;min-width:180px">
+            <label>كلمة سر الموظف</label>
+            <div class="pass-wrap">
+              <input id="empLoginPass" type="password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')login()" />
+              <button type="button" class="eye-btn" onclick="togglePass('empLoginPass', this)">إظهار</button>
+            </div>
           </div>
         </div>
       </div>
+
       <div class="row" style="margin-top:12px">
         <button class="gold" onclick="login()">دخول</button>
+        <button type="button" class="eye-btn" onclick="toggleConfigBox()">تحديث API Key</button>
         <button type="button" class="eye-btn" onclick="clearLocalCache()">تصفير الكاش المحلي</button>
       </div>
+
+      <div id="configBox" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <label>مفتاح Firebase API Key (يُحفظ في هذا المتصفح)</label>
+        <div class="row">
+          <input id="customApiKey" style="flex:1;min-width:240px" placeholder="AIzaSy..." />
+          <button type="button" class="primary" onclick="saveCustomApiKey()">حفظ وإعادة تهيئة</button>
+        </div>
+      </div>
+
       <div id="loginMsg"></div>
     </div>
 
-    <div id="appSection" class="hidden">
+    <!-- واجهة الموظف (الباركود + تسجيل الحضور + رصيدي + تغيير باسورده) -->
+    <div id="empSection" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">مرحباً <span id="empWelcomeName"></span> (<code id="empWelcomeCode"></code>)</h3>
+        <div class="kpis" id="empBalanceKpis"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">تسجيل حضور / انصراف بالباركود النشط</h3>
+        <div class="row">
+          <div>
+            <label>الرمز الظاهر على شاشة الأدمن</label>
+            <input id="empQrInput" placeholder="MLW-..." style="min-width:220px" />
+          </div>
+          <div>
+            <label>النوع</label>
+            <select id="empScanType">
+              <option value="IN">حضور (يُضاف يوم تلقائياً)</option>
+              <option value="OUT">انصراف</option>
+            </select>
+          </div>
+          <button class="primary" onclick="submitEmployeeAttendance()">تأكيد التسجيل</button>
+        </div>
+        <div id="empScanMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">تغيير كلمة السر الخاصة بي</h3>
+        <div class="row">
+          <div>
+            <label>كلمة السر الحالية</label>
+            <input id="empCurPassInput" type="password" placeholder="الحالية" />
+          </div>
+          <div>
+            <label>كلمة السر الجديدة</label>
+            <input id="empNewPassInput" type="password" placeholder="4 أحرف/أرقام على الأقل" />
+          </div>
+          <button class="gold" onclick="selfUpdateEmployeePassword()">حفظ كلمة السر الجديدة</button>
+        </div>
+        <div id="empPassMsg"></div>
+      </div>
+    </div>
+
+    <!-- واجهة الأدمن الكاملة -->
+    <div id="adminSection" class="hidden">
       <div class="tabs">
         <button class="tab-btn active" data-tab="qrTab" onclick="switchTab('qrTab', this)">QR اليوم (كل 5 دقائق)</button>
-        <button class="tab-btn" data-tab="scanTab" onclick="switchTab('scanTab', this)">مسح الكود للموظف</button>
+        <button class="tab-btn" data-tab="scanTab" onclick="switchTab('scanTab', this)">تسجيل بالنيابة عن موظف</button>
         <button class="tab-btn" data-tab="payrollTab" onclick="switchTab('payrollTab', this)">الموظفين والرواتب</button>
         <button class="tab-btn" data-tab="passTab" onclick="switchTab('passTab', this)">تعديل كلمات السر</button>
         <button class="tab-btn" data-tab="logsTab" onclick="switchTab('logsTab', this)">سجل الحضور</button>
@@ -153,10 +233,6 @@
             <input id="scanEmpCode" placeholder="مثال: 101" />
           </div>
           <div>
-            <label>كلمة سر الموظف (اختياري للأدمن)</label>
-            <input id="scanEmpPass" type="password" placeholder="كلمة سر الموظف" />
-          </div>
-          <div>
             <label>الرمز الظاهر على الشاشة</label>
             <input id="scanQrInput" placeholder="MLW-..." />
           </div>
@@ -167,7 +243,7 @@
               <option value="OUT">انصراف</option>
             </select>
           </div>
-          <button class="primary" onclick="submitAttendance()">تأكيد التسجيل</button>
+          <button class="primary" onclick="submitAdminAttendance()">تأكيد التسجيل</button>
         </div>
         <div id="scanMsg"></div>
       </div>
@@ -298,7 +374,7 @@
 
   <script>
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "حط_هنا_API_KEY_الجديد_من_Firebase",
+      apiKey: "AIzaSyD3g66jO_A0eStvwfZQfhlikF4bYWahKA4",
       authDomain: "mlw-lighting-attendance.firebaseapp.com",
       projectId: "mlw-lighting-attendance",
       storageBucket: "mlw-lighting-attendance.firebasestorage.app",
@@ -308,12 +384,43 @@
     };
 
     const ALLOWED_ADMIN_EMAIL = "admin@mlw-lighting.local";
-    const STORAGE_KEY = "mlw_attendance_state_v5";
+    const STORAGE_KEY = "mlw_attendance_state_v7";
+    const API_KEY_STORAGE = "mlw_custom_firebase_api_key";
     const QR_INTERVAL_SEC = 300;
 
     let db = null, auth = null, isCloudConnected = false, unsubscribers = [], qrTimer = null;
+    let currentRole = null; // "admin" | "employee" | null
+    let activeEmployeeCode = null;
+    let loginMode = "admin";
     let currentQr = { code: "", expiresAt: 0 };
     let state = loadLocalState();
+
+    function getActiveFirebaseConfig() {
+      const savedKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      return { ...DEFAULT_FIREBASE_CONFIG, apiKey: savedKey || DEFAULT_FIREBASE_CONFIG.apiKey };
+    }
+
+    function setLoginMode(mode) {
+      loginMode = mode;
+      document.getElementById("modeAdminBtn").classList.toggle("active", mode === "admin");
+      document.getElementById("modeEmpBtn").classList.toggle("active", mode === "employee");
+      document.getElementById("adminLoginFields").classList.toggle("hidden", mode !== "admin");
+      document.getElementById("empLoginFields").classList.toggle("hidden", mode !== "employee");
+      document.getElementById("loginMsg").innerHTML = "";
+    }
+
+    function toggleConfigBox() {
+      const box = document.getElementById("configBox");
+      box.classList.toggle("hidden");
+      document.getElementById("customApiKey").value = getActiveFirebaseConfig().apiKey;
+    }
+
+    function saveCustomApiKey() {
+      const key = document.getElementById("customApiKey").value.trim();
+      if (!key) return;
+      localStorage.setItem(API_KEY_STORAGE, key);
+      location.reload();
+    }
 
     function togglePass(id, btn) {
       const inp = document.getElementById(id);
@@ -325,6 +432,7 @@
 
     function clearLocalCache() {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(API_KEY_STORAGE);
       state = loadLocalState();
       document.getElementById("loginMsg").innerHTML = '<div class="msg msg-ok">تم تصفير الكاش المحلي.</div>';
     }
@@ -350,10 +458,7 @@
       };
     }
 
-    function saveLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
+    function saveLocalState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function todayStr() { return new Date().toISOString().slice(0, 10); }
     function currentMonthStr() { return todayStr().slice(0, 7); }
     function daysInMonth(ym) {
@@ -361,24 +466,30 @@
       return new Date(y, m, 0).getDate();
     }
 
-    function lockAppUI() {
+    function lockAllUI() {
       stopRealtimeListeners();
       clearInterval(qrTimer);
-      document.getElementById("appSection").classList.add("hidden");
+      currentRole = null;
+      activeEmployeeCode = null;
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("empSection").classList.add("hidden");
       document.getElementById("loginCard").classList.remove("hidden");
       document.getElementById("logoutBtn").classList.add("hidden");
+      const rb = document.getElementById("roleBadge");
+      rb.textContent = "غير مسجل";
+      rb.className = "badge badge-err";
     }
 
     function initFirebase() {
       try {
-        if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
+        const cfg = getActiveFirebaseConfig();
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
         auth = firebase.auth();
         db = firebase.firestore();
         auth.onAuthStateChanged((user) => {
           const badge = document.getElementById("connBadge");
-          stopRealtimeListeners();
-          const isAuthorized = Boolean(user && (user.email || "").toLowerCase() === ALLOWED_ADMIN_EMAIL);
-          if (isAuthorized) {
+          const isAdminAuth = Boolean(user && (user.email || "").toLowerCase() === ALLOWED_ADMIN_EMAIL);
+          if (isAdminAuth) {
             isCloudConnected = true;
             badge.textContent = "متصل بـ Firestore (مزامنة لحظية)";
             badge.className = "badge badge-ok";
@@ -387,7 +498,7 @@
             isCloudConnected = false;
             badge.textContent = "غير متصل (مطلوب Auth)";
             badge.className = "badge badge-err";
-            lockAppUI();
+            if (currentRole === "admin") lockAllUI();
           }
         });
       } catch (e) { console.error(e); }
@@ -399,6 +510,7 @@
     }
 
     function startRealtimeListeners() {
+      stopRealtimeListeners();
       if (!db || !isCloudConnected) return;
       unsubscribers.push(
         db.collection("settings").doc("admin").onSnapshot((doc) => {
@@ -415,6 +527,7 @@
             saveLocalState();
             renderPayroll();
             renderPassSelect();
+            if (currentRole === "employee") renderEmployeeBalance();
           }
         }),
         db.collection("attendance_logs").orderBy("ts", "desc").limit(500).onSnapshot((snap) => {
@@ -422,45 +535,70 @@
           saveLocalState();
           renderPayroll();
           renderLogs();
+          if (currentRole === "employee") renderEmployeeBalance();
         }),
         db.collection("advances").onSnapshot((snap) => {
           state.advances = snap.docs.map(d => d.data());
           saveLocalState();
           renderPayroll();
+          if (currentRole === "employee") renderEmployeeBalance();
         }),
         db.collection("qr_codes").doc(todayStr()).onSnapshot((doc) => {
           if (doc.exists) {
             const data = doc.data();
             if (data.code && data.code !== currentQr.code) {
               currentQr = { code: data.code, expiresAt: data.expiresAt || (Date.now() + QR_INTERVAL_SEC * 1000) };
-              document.getElementById("qrDate").textContent = todayStr();
-              document.getElementById("qrCodeText").textContent = currentQr.code;
-              document.getElementById("scanQrInput").value = currentQr.code;
-              renderQrVisual(currentQr.code);
+              syncQrDisplay();
             }
           }
         })
       );
     }
 
+    function syncQrDisplay() {
+      if (!currentQr.code) return;
+      document.getElementById("qrDate").textContent = todayStr();
+      document.getElementById("qrCodeText").textContent = currentQr.code;
+      document.getElementById("scanQrInput").value = currentQr.code;
+      renderQrVisual(currentQr.code);
+    }
+
     async function login() {
+      const msg = document.getElementById("loginMsg");
+      msg.innerHTML = "";
+
+      if (loginMode === "employee") {
+        const code = document.getElementById("empLoginCode").value.trim();
+        const pass = document.getElementById("empLoginPass").value.trim();
+        const emp = state.employees.find(e => e.code === code);
+        if (!emp || !emp.pass || emp.pass !== pass) {
+          msg.innerHTML = '<div class="msg msg-err">كود الموظف أو كلمة السر غير صحيحة.</div>';
+          return;
+        }
+        currentRole = "employee";
+        activeEmployeeCode = emp.code;
+        document.getElementById("loginCard").classList.add("hidden");
+        document.getElementById("adminSection").classList.add("hidden");
+        document.getElementById("empSection").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+        document.getElementById("empWelcomeName").textContent = emp.name;
+        document.getElementById("empWelcomeCode").textContent = emp.code;
+        const rb = document.getElementById("roleBadge");
+        rb.textContent = `موظف: ${emp.name}`;
+        rb.className = "badge badge-ok";
+        renderEmployeeBalance();
+        return;
+      }
+
       const code = document.getElementById("loginCode").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
       const fbEmail = document.getElementById("fbEmail").value.trim().toLowerCase();
       const fbPass = document.getElementById("fbPass").value.trim();
-      const msg = document.getElementById("loginMsg");
-      msg.innerHTML = "";
-
-      if (DEFAULT_FIREBASE_CONFIG.apiKey.includes("حط_هنا")) {
-        msg.innerHTML = '<div class="msg msg-err">مفتاح apiKey لم يُحدّث بعد داخل الكود. انسخه من Firebase Console → Project settings → General.</div>';
-        return;
-      }
 
       if (!fbEmail || !fbPass || !auth) {
-        msg.innerHTML = '<div class="msg msg-err">يجب إدخال بريد وكلمة سر حساب Firebase Auth للدخول.</div>';
+        msg.innerHTML = '<div class="msg msg-err">يجب إدخال بريد وكلمة سر حساب Firebase Auth للدخول كأدمن.</div>';
         return;
       }
-
       if (fbEmail !== ALLOWED_ADMIN_EMAIL) {
         msg.innerHTML = '<div class="msg msg-err">هذا الحساب غير مصرح له بالدخول كأدمن.</div>';
         return;
@@ -479,7 +617,10 @@
           saveLocalState();
         }
       } catch (err) {
-        msg.innerHTML = `<div class="msg msg-err">رفض الدخول من Firebase Auth: ${err.message}</div>`;
+        const hint = String(err.message || "").includes("api-key")
+          ? ' — اضغط "تحديث API Key" وأدخل المفتاح من Firebase Console.'
+          : '';
+        msg.innerHTML = `<div class="msg msg-err">رفض الدخول من Firebase Auth: ${err.message}${hint}</div>`;
         return;
       }
 
@@ -491,11 +632,16 @@
         return;
       }
 
+      currentRole = "admin";
       document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("empSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.remove("hidden");
       document.getElementById("logoutBtn").classList.remove("hidden");
       document.getElementById("monthInput").value = currentMonthStr();
       document.getElementById("newAdminCode").value = adminCode;
+      const rb = document.getElementById("roleBadge");
+      rb.textContent = "أدمن";
+      rb.className = "badge badge-ok";
       startQrLoop();
       renderPayroll();
       renderLogs();
@@ -503,14 +649,15 @@
     }
 
     function logout() {
-      if (auth) auth.signOut().catch(() => {});
-      lockAppUI();
+      if (auth && currentRole === "admin") auth.signOut().catch(() => {});
+      lockAllUI();
     }
 
     function switchTab(tabId, btn) {
-      document.querySelectorAll(".card[id$='Tab']").forEach(el => el.classList.add("hidden"));
+      if (currentRole !== "admin") return;
+      document.querySelectorAll("#adminSection .card[id$='Tab']").forEach(el => el.classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#adminSection .tab-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       if (tabId === "payrollTab") renderPayroll();
       if (tabId === "logsTab") renderLogs();
@@ -530,62 +677,63 @@
     }
 
     async function updateAdminPassword() {
+      if (currentRole !== "admin" || !isCloudConnected || !db) return;
       const newCode = document.getElementById("newAdminCode").value.trim();
       const curPass = document.getElementById("curAdminPass").value.trim();
       const newPass = document.getElementById("newAdminPass").value.trim();
       const msg = document.getElementById("passMsg");
 
-      if (!isCloudConnected || !db) {
-        msg.innerHTML = '<div class="msg msg-err">يجب تسجيل الدخول بحساب Firebase Auth أولاً لتثبيت التعديل.</div>';
-        return;
-      }
-
       const currentSavedPass = (state.admin && state.admin.pass) || "admin123";
-      if (curPass !== currentSavedPass) {
-        msg.innerHTML = '<div class="msg msg-err">كلمة المرور الحالية غير صحيحة.</div>';
-        return;
-      }
-      if (!newCode || newPass.length < 4) {
-        msg.innerHTML = '<div class="msg msg-err">أدخل كود أدمن وكلمة مرور جديدة لا تقل عن 4 أحرف/أرقام.</div>';
-        return;
-      }
+      if (curPass !== currentSavedPass) return (msg.innerHTML = '<div class="msg msg-err">كلمة المرور الحالية غير صحيحة.</div>');
+      if (!newCode || newPass.length < 4) return (msg.innerHTML = '<div class="msg msg-err">أدخل كود وكلمة مرور جديدة (4 أحرف/أرقام فأكثر).</div>');
 
       const updatedAdmin = { code: newCode, pass: newPass, updatedAt: new Date().toISOString() };
       try {
         await db.collection("settings").doc("admin").set(updatedAdmin, { merge: true });
         state.admin = updatedAdmin;
         saveLocalState();
-        msg.innerHTML = '<div class="msg msg-ok">تم تثبيت كود وكلمة مرور الأدمن في السحابة وكل الأجهزة.</div>';
-      } catch (e) {
-        msg.innerHTML = `<div class="msg msg-err">تعذر الحفظ في السحابة: ${e.message}</div>`;
-      }
+        msg.innerHTML = '<div class="msg msg-ok">تم تثبيت كود وكلمة مرور الأدمن في السحابة.</div>';
+      } catch (e) { msg.innerHTML = `<div class="msg msg-err">${e.message}</div>`; }
       document.getElementById("curAdminPass").value = "";
       document.getElementById("newAdminPass").value = "";
     }
 
     async function updateEmployeePassword() {
+      if (currentRole !== "admin" || !isCloudConnected || !db) return;
       const code = document.getElementById("passEmpSelect").value;
       const newPass = document.getElementById("newEmpPass").value.trim();
       const msg = document.getElementById("passMsg");
       const emp = state.employees.find(e => e.code === code);
-
-      if (!isCloudConnected || !db) {
-        msg.innerHTML = '<div class="msg msg-err">يجب تسجيل الدخول بحساب Firebase Auth أولاً لتثبيت التعديل.</div>';
-        return;
-      }
-      if (!emp || newPass.length < 4) {
-        msg.innerHTML = '<div class="msg msg-err">اختر موظفاً وأدخل كلمة مرور لا تقل عن 4 أحرف/أرقام.</div>';
-        return;
-      }
+      if (!emp || newPass.length < 4) return (msg.innerHTML = '<div class="msg msg-err">أدخل كلمة مرور 4 أحرف/أرقام فأكثر.</div>');
       try {
         await db.collection("employees").doc(code).set({ pass: newPass, updatedAt: new Date().toISOString() }, { merge: true });
         emp.pass = newPass;
         saveLocalState();
-        msg.innerHTML = `<div class="msg msg-ok">تم تثبيت كلمة مرور ${emp.name} في السحابة وكل الأجهزة.</div>`;
-      } catch (e) {
-        msg.innerHTML = `<div class="msg msg-err">تعذر الحفظ في السحابة: ${e.message}</div>`;
-      }
+        msg.innerHTML = `<div class="msg msg-ok">تم تحديث كلمة مرور ${emp.name}.</div>`;
+      } catch (e) { msg.innerHTML = `<div class="msg msg-err">${e.message}</div>`; }
       document.getElementById("newEmpPass").value = "";
+    }
+
+    async function selfUpdateEmployeePassword() {
+      const msg = document.getElementById("empPassMsg");
+      const curPass = document.getElementById("empCurPassInput").value.trim();
+      const newPass = document.getElementById("empNewPassInput").value.trim();
+      const emp = state.employees.find(e => e.code === activeEmployeeCode);
+      if (!emp) return;
+      if (curPass !== emp.pass) return (msg.innerHTML = '<div class="msg msg-err">كلمة السر الحالية غير صحيحة.</div>');
+      if (newPass.length < 4) return (msg.innerHTML = '<div class="msg msg-err">كلمة السر الجديدة يجب أن تكون 4 أحرف/أرقام فأكثر.</div>');
+      emp.pass = newPass;
+      saveLocalState();
+      if (isCloudConnected && db) {
+        try {
+          await db.collection("employees").doc(emp.code).set({ pass: newPass, updatedAt: new Date().toISOString() }, { merge: true });
+          msg.innerHTML = '<div class="msg msg-ok">تم حفظ كلمة السر الجديدة ومزامنتها.</div>';
+        } catch (e) { msg.innerHTML = `<div class="msg msg-err">${e.message}</div>`; }
+      } else {
+        msg.innerHTML = '<div class="msg msg-ok">تم تحديث كلمة السر محلياً (ستُزامَن عند اتصال الأدمن).</div>';
+      }
+      document.getElementById("empCurPassInput").value = "";
+      document.getElementById("empNewPassInput").value = "";
     }
 
     function renderQrVisual(text) {
@@ -609,15 +757,12 @@
     }
 
     async function rotateQr(manual = false) {
-      if (!isCloudConnected || !db) return;
+      if (currentRole !== "admin" || !isCloudConnected || !db) return;
       const ymd = todayStr().replace(/-/g, "");
       const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
       const code = `MLW-${ymd}-${Date.now().toString().slice(-4)}-${rand}`;
       currentQr = { code, expiresAt: Date.now() + QR_INTERVAL_SEC * 1000 };
-      document.getElementById("qrDate").textContent = todayStr();
-      document.getElementById("qrCodeText").textContent = code;
-      document.getElementById("scanQrInput").value = code;
-      renderQrVisual(code);
+      syncQrDisplay();
       try {
         await db.collection("qr_codes").doc(todayStr()).set({ code, updatedAt: new Date().toISOString(), expiresAt: currentQr.expiresAt }, { merge: true });
       } catch (_) {}
@@ -634,28 +779,82 @@
       }, 1000);
     }
 
-    async function submitAttendance() {
-      const code = document.getElementById("scanEmpCode").value.trim();
-      const empPass = document.getElementById("scanEmpPass").value.trim();
-      const qr = document.getElementById("scanQrInput").value.trim();
-      const type = document.getElementById("scanType").value;
-      const msg = document.getElementById("scanMsg");
-      if (!isCloudConnected || !db) return (msg.innerHTML = '<div class="msg msg-err">يجب تسجيل الدخول بحساب Firebase Auth أولاً.</div>');
+    async function recordAttendance(code, qr, type, msgElId) {
+      const msg = document.getElementById(msgElId);
       const emp = state.employees.find(e => e.code === code);
       if (!emp) return (msg.innerHTML = '<div class="msg msg-err">كود الموظف غير موجود.</div>');
-      if (empPass && emp.pass && empPass !== emp.pass) return (msg.innerHTML = '<div class="msg msg-err">كلمة سر الموظف غير صحيحة.</div>');
-      if (qr !== currentQr.code) return (msg.innerHTML = '<div class="msg msg-err">الرمز غير مطابق للرمز النشط.</div>');
+      if (!currentQr.code || qr !== currentQr.code) return (msg.innerHTML = '<div class="msg msg-err">الرمز غير مطابق للرمز النشط أو منتهي.</div>');
+
+      const today = todayStr();
+      if (type === "IN" && state.logs.some(l => l.code === emp.code && l.type === "IN" && l.date === today)) {
+        return (msg.innerHTML = '<div class="msg msg-err">تم تسجيل حضور هذا الموظف اليوم بالفعل.</div>');
+      }
 
       const now = new Date();
-      const entry = { date: todayStr(), time: now.toTimeString().slice(0, 8), ts: now.getTime(), code: emp.code, name: emp.name, type, qr };
-      try {
-        await db.collection("attendance_logs").add(entry);
-        msg.innerHTML = `<div class="msg msg-ok">تم تسجيل ${type === "IN" ? "حضور" : "انصراف"} لـ ${emp.name}.</div>`;
-      } catch (e) { return (msg.innerHTML = `<div class="msg msg-err">${e.message}</div>`); }
+      const entry = { date: today, time: now.toTimeString().slice(0, 8), ts: now.getTime(), code: emp.code, name: emp.name, type, qr };
+      if (isCloudConnected && db) {
+        try {
+          await db.collection("attendance_logs").add(entry);
+          msg.innerHTML = `<div class="msg msg-ok">تم تسجيل ${type === "IN" ? "حضور" : "انصراف"} لـ ${emp.name} ونزل اليوم في رصيده.</div>`;
+          return;
+        } catch (e) { return (msg.innerHTML = `<div class="msg msg-err">${e.message}</div>`); }
+      }
+      state.logs.unshift(entry);
+      saveLocalState();
+      renderPayroll();
+      renderLogs();
+      renderEmployeeBalance();
+      msg.innerHTML = `<div class="msg msg-ok">تم تسجيل ${type === "IN" ? "حضور" : "انصراف"} لـ ${emp.name}.</div>`;
+    }
+
+    function submitAdminAttendance() {
+      recordAttendance(
+        document.getElementById("scanEmpCode").value.trim(),
+        document.getElementById("scanQrInput").value.trim(),
+        document.getElementById("scanType").value,
+        "scanMsg"
+      );
+    }
+
+    function submitEmployeeAttendance() {
+      recordAttendance(
+        activeEmployeeCode,
+        document.getElementById("empQrInput").value.trim(),
+        document.getElementById("empScanType").value,
+        "empScanMsg"
+      );
+    }
+
+    function computeEmployeeSummary(emp, month = currentMonthStr(), totalDays = 30) {
+      const presentDays = new Set(
+        state.logs.filter(l => l.code === emp.code && l.type === "IN" && l.date && l.date.startsWith(month)).map(l => l.date)
+      ).size;
+      const absentDays = Math.max(0, totalDays - presentDays);
+      const dayRate = Number(emp.salary || 0) / totalDays;
+      const earned = presentDays * dayRate;
+      const absenceDeduction = absentDays * dayRate;
+      const advances = state.advances.filter(a => a.code === emp.code && a.month === month).reduce((acc, a) => acc + Number(a.amount || 0), 0);
+      const net = Math.max(0, earned - advances);
+      return { presentDays, absentDays, dayRate, earned, absenceDeduction, advances, net };
+    }
+
+    function renderEmployeeBalance() {
+      const emp = state.employees.find(e => e.code === activeEmployeeCode);
+      const box = document.getElementById("empBalanceKpis");
+      if (!emp || !box) return;
+      const month = currentMonthStr();
+      const totalDays = daysInMonth(month);
+      const s = computeEmployeeSummary(emp, month, totalDays);
+      box.innerHTML = `
+        <div class="kpi"><small>أيام الحضور (${month})</small><strong>${s.presentDays} / ${totalDays}</strong></div>
+        <div class="kpi"><small>مستحق الحضور</small><strong>${s.earned.toFixed(0)} ج.م</strong></div>
+        <div class="kpi"><small>السلف</small><strong>${s.advances.toFixed(0)} ج.م</strong></div>
+        <div class="kpi"><small>الرصيد الصافي الحالي</small><strong>${s.net.toFixed(0)} ج.م</strong></div>
+      `;
     }
 
     async function addEmployee() {
-      if (!isCloudConnected || !db) return;
+      if (currentRole !== "admin" || !isCloudConnected || !db) return;
       const code = document.getElementById("empCode").value.trim();
       const name = document.getElementById("empName").value.trim();
       const salary = Number(document.getElementById("empSalary").value || 0);
@@ -666,13 +865,12 @@
     }
 
     async function addAdvance() {
-      if (!isCloudConnected || !db) return;
+      if (currentRole !== "admin" || !isCloudConnected || !db) return;
       const code = document.getElementById("advCode").value.trim();
       const amount = Number(document.getElementById("advAmount").value || 0);
       const month = document.getElementById("monthInput").value || currentMonthStr();
       if (!code || amount <= 0) return;
-      const adv = { code, month, amount, date: todayStr(), ts: Date.now() };
-      await db.collection("advances").add(adv);
+      await db.collection("advances").add({ code, month, amount, date: todayStr(), ts: Date.now() });
     }
 
     function renderPayroll() {
@@ -686,15 +884,9 @@
       let sumEarned = 0, sumDed = 0, sumAdv = 0, sumNet = 0;
 
       state.employees.forEach(emp => {
-        const presentDays = new Set(state.logs.filter(l => l.code === emp.code && l.type === "IN" && l.date && l.date.startsWith(month)).map(l => l.date)).size;
-        const absentDays = Math.max(0, totalDays - presentDays);
-        const dayRate = Number(emp.salary || 0) / totalDays;
-        const earned = presentDays * dayRate;
-        const absenceDeduction = absentDays * dayRate;
-        const advances = state.advances.filter(a => a.code === emp.code && a.month === month).reduce((acc, a) => acc + Number(a.amount || 0), 0);
-        const net = Math.max(0, earned - advances);
-        sumEarned += earned; sumDed += absenceDeduction; sumAdv += advances; sumNet += net;
-        tbody.insertAdjacentHTML("beforeend", `<tr><td>${emp.code}</td><td>${emp.name}</td><td>${Number(emp.salary || 0).toFixed(0)}</td><td>${dayRate.toFixed(1)}</td><td><strong>${presentDays}</strong> / ${totalDays}</td><td style="color:var(--err)">${absentDays}</td><td style="color:var(--ok)">${earned.toFixed(0)}</td><td style="color:var(--err)">${absenceDeduction.toFixed(0)}</td><td>${advances.toFixed(0)}</td><td><strong>${net.toFixed(0)} ج.م</strong></td></tr>`);
+        const s = computeEmployeeSummary(emp, month, totalDays);
+        sumEarned += s.earned; sumDed += s.absenceDeduction; sumAdv += s.advances; sumNet += s.net;
+        tbody.insertAdjacentHTML("beforeend", `<tr><td>${emp.code}</td><td>${emp.name}</td><td>${Number(emp.salary || 0).toFixed(0)}</td><td>${s.dayRate.toFixed(1)}</td><td><strong>${s.presentDays}</strong> / ${totalDays}</td><td style="color:var(--err)">${s.absentDays}</td><td style="color:var(--ok)">${s.earned.toFixed(0)}</td><td style="color:var(--err)">${s.absenceDeduction.toFixed(0)}</td><td>${s.advances.toFixed(0)}</td><td><strong>${s.net.toFixed(0)} ج.م</strong></td></tr>`);
       });
 
       kpis.innerHTML = `<div class="kpi"><small>إجمالي مستحق الحضور</small><strong>${sumEarned.toFixed(0)} ج.م</strong></div><div class="kpi"><small>إجمالي خصم الغياب</small><strong>${sumDed.toFixed(0)} ج.م</strong></div><div class="kpi"><small>إجمالي السلف</small><strong>${sumAdv.toFixed(0)} ج.م</strong></div><div class="kpi"><small>صافي الرواتب المستحقة</small><strong>${sumNet.toFixed(0)} ج.م</strong></div>`;
