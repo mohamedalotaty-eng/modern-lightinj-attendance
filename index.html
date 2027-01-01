@@ -379,6 +379,7 @@
     const AUTH_KEY = "mlw_admin_creds_v11";
     const TOKEN_KEY = "mlw_daily_token_v11";
     const QR_UNLOCK_KEY = "mlw_qr_unlocked_day_v11";
+    const PENDING_KEY = "mlw_pending_sync_v11";
     const defaultCreds = { code: "1234", pass: "123456" };
 
     let auth, db, cloudReady = false, currentEmp = null, camStream = null, rafId = null, liveStarted = false, qrReady = false;
@@ -421,6 +422,66 @@
       return Math.random().toString(36).substring(2, 6).toUpperCase();
     }
 
+    function loadPendingQueue() {
+      try {
+        const list = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    }
+
+    function savePendingQueue(list) {
+      localStorage.setItem(PENDING_KEY, JSON.stringify(list));
+    }
+
+    function enqueuePending(colName, docId, payload) {
+      const list = loadPendingQueue();
+      const key = `${colName}::${String(docId).trim()}`;
+      const idx = list.findIndex((x) => x.key === key);
+      const entry = { key, colName, docId: String(docId).trim(), payload, updatedAt: Date.now() };
+      if (idx >= 0) list[idx] = entry;
+      else list.push(entry);
+      savePendingQueue(list);
+    }
+
+    function removePending(colName, docId) {
+      const key = `${colName}::${String(docId).trim()}`;
+      savePendingQueue(loadPendingQueue().filter((x) => x.key !== key));
+    }
+
+    async function saveDocSafe(colName, docId, payload) {
+      const cleanId = String(docId ?? "").trim();
+      if (!cleanId) return { ok: false, error: "معرف المستند فارغ" };
+      if (!db) {
+        enqueuePending(colName, cleanId, payload);
+        return { ok: false, error: "Firestore غير مهيأ — تم الحفظ في قائمة الانتظار" };
+      }
+      try {
+        await setDoc(doc(db, colName, cleanId), payload, { merge: true });
+        removePending(colName, cleanId);
+        setDbBadge(true);
+        return { ok: true };
+      } catch (err) {
+        enqueuePending(colName, cleanId, payload);
+        setDbBadge(false);
+        return { ok: false, error: err?.code || err?.message || "فشل الحفظ السحابي" };
+      }
+    }
+
+    async function flushPendingQueue() {
+      if (!db) return;
+      const queue = loadPendingQueue();
+      for (const item of queue) {
+        try {
+          await setDoc(doc(db, item.colName, item.docId), item.payload, { merge: true });
+          removePending(item.colName, item.docId);
+          setDbBadge(true);
+        } catch {
+          setDbBadge(false);
+          break;
+        }
+      }
+    }
+
     function getLocalDailyToken(forceRotate = false) {
       const day = todayKey();
       const compact = day.replace(/-/g, "");
@@ -440,8 +501,8 @@
       try {
         const ref = doc(db, "settings", "dailyToken");
         if (forceRotate) {
-          await setDoc(ref, current, { merge: true });
-          setDbBadge(true);
+          const res = await saveDocSafe("settings", "dailyToken", current);
+          if (!res.ok) return current;
           return current;
         }
         const snap = await getDoc(ref);
@@ -454,8 +515,7 @@
             return current;
           }
         }
-        await setDoc(ref, current, { merge: true });
-        setDbBadge(true);
+        await saveDocSafe("settings", "dailyToken", current);
       } catch {}
       return current;
     }
@@ -477,7 +537,6 @@
       b.className = open ? "badge ok" : "badge warn";
     }
 
-    // مولد QR احتياطي محلي (Version 4 / Byte mode / ECC-L) ليعمل حتى لو فشل تحميل مكتبات CDN
     function drawFallbackLocalQr(canvas, text) {
       const data = Array.from(new TextEncoder().encode(text));
       if (data.length > 50) return false;
@@ -511,9 +570,8 @@
       matrix[size - 8][8] = true;
       isReserved[size - 8][8] = true;
 
-      // تخطيط بيانات مبسط مع بتات مزامنة لتسهيل القراءة
       const bits = [];
-      bits.push(0, 1, 0, 0); // byte mode
+      bits.push(0, 1, 0, 0);
       for (let i = 7; i >= 0; i--) bits.push((data.length >> i) & 1);
       for (const b of data) {
         for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
@@ -546,9 +604,7 @@
       ctx.fillStyle = "#111d2d";
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-          }
+          if (matrix[r][c]) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
         }
       }
       return true;
@@ -560,11 +616,7 @@
 
       if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
         try {
-          await window.QRCode.toCanvas(canvas, clean, {
-            width: 240,
-            margin: 2,
-            errorCorrectionLevel: "M"
-          });
+          await window.QRCode.toCanvas(canvas, clean, { width: 240, margin: 2, errorCorrectionLevel: "M" });
           qrReady = true;
           if (noteEl) noteEl.textContent = "تم التوليد بواسطة QRCode (جاهز للمسح)";
           return true;
@@ -629,14 +681,41 @@
 
     function setDbBadge(ok) {
       cloudReady = ok;
+      const pendingCount = loadPendingQueue().length;
       const b = document.getElementById("dbStatus");
-      b.textContent = ok ? "متصل بـ Firestore (مباشر)" : "محلي أولاً";
-      b.className = ok ? "badge ok" : "badge warn";
+      if (ok && pendingCount === 0) {
+        b.textContent = "متصل بـ Firestore (مباشر)";
+        b.className = "badge ok";
+      } else if (pendingCount > 0) {
+        b.textContent = `بانتظار المزامنة (${pendingCount})`;
+        b.className = "badge warn";
+      } else {
+        b.textContent = "محلي أولاً";
+        b.className = "badge warn";
+      }
+    }
+
+    function mergeByKey(localArr, cloudArr, keyFn) {
+      const map = new Map();
+      for (const item of (localArr || [])) {
+        const k = String(keyFn(item) ?? "").trim();
+        if (k) map.set(k, item);
+      }
+      for (const item of (cloudArr || [])) {
+        const k = String(keyFn(item) ?? "").trim();
+        if (!k) continue;
+        const prev = map.get(k);
+        const prevTs = Number(prev?.updatedAt || 0);
+        const nextTs = Number(item?.updatedAt || 0);
+        if (!prev || nextTs >= prevTs) map.set(k, { ...prev, ...item });
+      }
+      return Array.from(map.values());
     }
 
     function computeEmpFinance(emp, monthFilter = "") {
       const salary = Number(emp.salary || 0);
-      const allTx = (state.transactions || []).filter((t) => String(t.code).trim() === String(emp.code).trim());
+      const code = String(emp.code ?? "").trim();
+      const allTx = (state.transactions || []).filter((t) => String(t.code ?? "").trim() === code);
       const scopedTx = monthFilter ? allTx.filter((t) => extractMonthKey(t) === monthFilter) : allTx;
 
       const txBonus = scopedTx.filter((t) => t.type === "مكافأة").reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -653,23 +732,28 @@
 
     function refreshCurrentEmpPortal() {
       if (!currentEmp) return;
-      const fresh = (state.employees || []).find((x) => String(x.code).trim() === String(currentEmp.code).trim());
+      const fresh = (state.employees || []).find((x) => String(x.code ?? "").trim() === String(currentEmp.code ?? "").trim());
       if (fresh) openEmpPortal(fresh);
     }
 
     async function syncFromCloud() {
       if (!db) return { ok: false, error: "Firestore غير مهيأ" };
+      await flushPendingQueue();
       try {
         const [empSnap, attSnap, txSnap] = await Promise.all([
           getDocs(collection(db, "employees")),
           getDocs(collection(db, "attendance")),
           getDocs(collection(db, "transactions"))
         ]);
-        const empCloud = [], attCloud = [], txCloud = [];
-        empSnap.forEach((d) => empCloud.push({ id: d.id, ...d.data() }));
-        attSnap.forEach((d) => attCloud.push({ id: d.id, ...d.data() }));
-        txSnap.forEach((d) => txCloud.push({ id: d.id, ...d.data() }));
-        state = { employees: empCloud, attendance: attCloud, transactions: txCloud };
+        const empCloud = empSnap.docs.map((d) => ({ id: d.id, ...d.data(), code: String(d.data()?.code ?? d.id).trim() }));
+        const attCloud = attSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const txCloud = txSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        state = {
+          employees: mergeByKey(state.employees, empCloud, (x) => x.code || x.id),
+          attendance: mergeByKey(state.attendance, attCloud, (x) => x.id),
+          transactions: mergeByKey(state.transactions, txCloud, (x) => x.id)
+        };
         saveState();
         setDbBadge(true);
         refreshCurrentEmpPortal();
@@ -677,25 +761,29 @@
         return { ok: true };
       } catch (err) {
         setDbBadge(false);
-        return { ok: false, error: err?.message || "تعذر الاتصال بـ Firestore" };
+        return { ok: false, error: err?.code || err?.message || "تعذر الاتصال بـ Firestore" };
       }
     }
 
     function startRealtimeListeners() {
       if (!db || liveStarted) return;
       liveStarted = true;
+
       onSnapshot(collection(db, "employees"), (snap) => {
-        state.employees = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const cloud = snap.docs.map((d) => ({ id: d.id, ...d.data(), code: String(d.data()?.code ?? d.id).trim() }));
+        state.employees = mergeByKey(state.employees, cloud, (x) => x.code || x.id);
         saveState(); setDbBadge(true); refreshCurrentEmpPortal(); renderAll();
       }, () => setDbBadge(false));
 
       onSnapshot(collection(db, "attendance"), (snap) => {
-        state.attendance = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const cloud = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.attendance = mergeByKey(state.attendance, cloud, (x) => x.id);
         saveState(); setDbBadge(true); refreshCurrentEmpPortal(); renderAll();
       }, () => setDbBadge(false));
 
       onSnapshot(collection(db, "transactions"), (snap) => {
-        state.transactions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const cloud = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.transactions = mergeByKey(state.transactions, cloud, (x) => x.id);
         saveState(); setDbBadge(true); refreshCurrentEmpPortal(); renderAll();
       }, () => setDbBadge(false));
 
@@ -711,10 +799,11 @@
     }
 
     function countAttendanceDays(code, monthFilter = "") {
+      const cleanCode = String(code ?? "").trim();
       const days = new Set(
         (state.attendance || [])
           .filter((a) => {
-            if (String(a.code).trim() !== String(code).trim() || a.type !== "حضور") return false;
+            if (String(a.code ?? "").trim() !== cleanCode || a.type !== "حضور") return false;
             if (monthFilter && extractMonthKey(a) !== monthFilter) return false;
             return true;
           })
@@ -762,11 +851,11 @@
 
       const monthFilter = document.getElementById("filterMonth").value.trim();
       const empFilter = document.getElementById("filterEmp").value.trim();
-      const empObj = (state.employees || []).find((e) => String(e.code) === empFilter);
+      const empObj = (state.employees || []).find((e) => String(e.code ?? "").trim() === empFilter);
       document.getElementById("printFilterNote").textContent =
         `التقرير: ${empObj ? `${empObj.code} — ${empObj.name}` : "كل الموظفين"} — ${monthFilter || "كل الشهور"}`;
 
-      const filteredEmployees = (state.employees || []).filter((e) => !empFilter || String(e.code) === empFilter);
+      const filteredEmployees = (state.employees || []).filter((e) => !empFilter || String(e.code ?? "").trim() === empFilter);
       let sumSalary = 0, sumBonus = 0, sumAdvance = 0;
 
       document.getElementById("empTableBody").innerHTML = filteredEmployees.map((e) => {
@@ -792,7 +881,7 @@
         .map((e) => `<option value="${escapeHtml(e.code)}">${escapeHtml(e.code)} — ${escapeHtml(e.name)}</option>`).join("") || `<option value="">لا يوجد موظفون</option>`;
 
       const filteredAtt = (state.attendance || []).filter((a) => {
-        if (empFilter && String(a.code) !== empFilter) return false;
+        if (empFilter && String(a.code ?? "").trim() !== empFilter) return false;
         if (monthFilter && extractMonthKey(a) !== monthFilter) return false;
         return true;
       });
@@ -801,7 +890,7 @@
       ).join("") || `<tr><td colspan="7">لا توجد سجلات حضور مطابقة للتصفية</td></tr>`;
 
       const filteredTx = (state.transactions || []).filter((t) => {
-        if (empFilter && String(t.code) !== empFilter) return false;
+        if (empFilter && String(t.code ?? "").trim() !== empFilter) return false;
         if (monthFilter && extractMonthKey(t) !== monthFilter) return false;
         return true;
       });
@@ -876,8 +965,8 @@
     document.getElementById("empTableBody").addEventListener("click", async (e) => {
       const editBtn = e.target.closest("[data-edit-code]");
       if (editBtn) {
-        const code = editBtn.dataset.editCode;
-        const emp = state.employees.find((x) => String(x.code) === String(code));
+        const code = String(editBtn.dataset.editCode ?? "").trim();
+        const emp = state.employees.find((x) => String(x.code ?? "").trim() === code);
         if (!emp) return;
         document.getElementById("empCode").value = emp.code;
         document.getElementById("empName").value = emp.name;
@@ -892,11 +981,21 @@
       }
       const delBtn = e.target.closest("[data-del-code]");
       if (delBtn) {
-        const code = delBtn.dataset.delCode;
+        const code = String(delBtn.dataset.delCode ?? "").trim();
         if (!confirm(`هل أنت متأكد من حذف الموظف (${code})؟`)) return;
-        state.employees = state.employees.filter((emp) => String(emp.code) !== String(code));
+        state.employees = state.employees.filter((emp) => String(emp.code ?? "").trim() !== code);
         saveState(); renderAll();
-        if (db) { try { await deleteDoc(doc(db, "employees", String(code))); setDbBadge(true); } catch {} }
+        if (db) {
+          try {
+            await deleteDoc(doc(db, "employees", code));
+            removePending("employees", code);
+            setDbBadge(true);
+            showBox("appAlert", `تم حذف الموظف (${code}) من النظام والسحابة.`, true);
+          } catch (err) {
+            setDbBadge(false);
+            showBox("appAlert", `تم الحذف محلياً فقط؛ تعذر حذفه من السحابة: ${err?.code || err?.message || "خطأ"}`, false);
+          }
+        }
       }
     });
 
@@ -949,8 +1048,9 @@
       sessionStorage.setItem("mlw_role", "أدمن: عالم الإضاءة الحديثة");
       openAdminShell("أدمن: عالم الإضاءة الحديثة");
       startRealtimeListeners();
-      await syncFromCloud();
+      const syncRes = await syncFromCloud();
       renderAll();
+      if (!syncRes.ok) showBox("appAlert", `تنبيه السحابة: ${syncRes.error}`, false);
     });
 
     document.getElementById("empLoginForm").addEventListener("submit", async (e) => {
@@ -968,7 +1068,7 @@
         return showBox("homeAlert", "كلمة المرور غير صحيحة لهذا الموظف.");
       }
       await syncDailyToken(false);
-      sessionStorage.setItem("mlw_emp_code", String(empByCode.code));
+      sessionStorage.setItem("mlw_emp_code", String(empByCode.code).trim());
       openEmpPortal(empByCode);
     });
 
@@ -981,14 +1081,18 @@
       if (String(currentEmp.pass ?? "").trim() !== oldPass) return showBox("empPortalAlert", "كلمة المرور الحالية غير صحيحة.");
       if (newPass !== confirmPass) return showBox("empPortalAlert", "تأكيد كلمة المرور غير متطابق.");
 
-      const updatedEmp = { ...currentEmp, pass: newPass };
-      const idx = state.employees.findIndex((x) => String(x.code) === String(currentEmp.code));
+      const updatedEmp = { ...currentEmp, code: String(currentEmp.code).trim(), pass: newPass, updatedAt: Date.now() };
+      const idx = state.employees.findIndex((x) => String(x.code ?? "").trim() === updatedEmp.code);
       if (idx >= 0) state.employees[idx] = updatedEmp;
       currentEmp = updatedEmp;
       saveState();
-      if (db) { try { await setDoc(doc(db, "employees", String(updatedEmp.code)), updatedEmp); setDbBadge(true); } catch {} }
+      const res = await saveDocSafe("employees", updatedEmp.code, updatedEmp);
       e.target.reset();
-      showBox("empPortalAlert", "تم تغيير كلمة المرور الخاصة بك بنجاح.", true);
+      if (res.ok) {
+        showBox("empPortalAlert", "تم تغيير كلمة المرور ومزامنتها مع السحابة.", true);
+      } else {
+        showBox("empPortalAlert", `تم التغيير محلياً فقط، تعذر رفعه للسحابة: ${res.error}`, false);
+      }
     });
 
     document.getElementById("empStartCamBtn").addEventListener("click", async () => {
@@ -1052,29 +1156,36 @@
         return showBox("empPortalAlert", "رمز اليوم غير صحيح أو تم تجديده. راجع الأدمن أو أعد مسح الباركود.");
       }
       const activeDay = daily.day || todayKey();
+      const cleanCode = String(currentEmp.code ?? "").trim();
       const alreadyCheckedIn = state.attendance.some(
-        (a) => String(a.code) === String(currentEmp.code) && a.dayKey === activeDay && a.type === type
+        (a) => String(a.code ?? "").trim() === cleanCode && a.dayKey === activeDay && a.type === type
       );
       if (alreadyCheckedIn) {
         return showBox("empPortalAlert", `تم تسجيل ${type} مسبقاً لهذا اليوم (${activeDay}).`);
       }
       const record = {
-        id: `att-${Date.now()}-${currentEmp.code}`,
+        id: `att-${Date.now()}-${cleanCode}`,
         time: new Date().toLocaleString("ar-EG"),
         isoDate: todayKey(),
         monthKey: currentMonthKey(),
         dayKey: activeDay,
         token: enteredToken,
-        code: currentEmp.code,
+        code: cleanCode,
         name: currentEmp.name,
         type,
-        note: "بوابة الموظف - اسكان يومي"
+        note: "بوابة الموظف - اسكان يومي",
+        updatedAt: Date.now()
       };
       state.attendance.push(record);
       saveState();
-      if (db) { try { await setDoc(doc(db, "attendance", record.id), record); setDbBadge(true); } catch {} }
+
+      const cloudSave = await saveDocSafe("attendance", record.id, record);
       document.getElementById("empTokenInput").value = "";
-      showBox("empPortalAlert", `تم تسجيل ${record.type} ليوم ${activeDay}.`, true);
+      if (cloudSave.ok) {
+        showBox("empPortalAlert", `تم تسجيل ${record.type} ليوم ${activeDay} ومزامنته مع السحابة.`, true);
+      } else {
+        showBox("empPortalAlert", `تم الحفظ محلياً فقط، ولم يصل للأدمن بسبب: ${cloudSave.error}`, false);
+      }
     });
 
     document.getElementById("empLogoutBtn").addEventListener("click", () => {
@@ -1133,7 +1244,7 @@
     document.getElementById("empForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const code = document.getElementById("empCode").value.trim();
-      const existing = state.employees.find((x) => String(x.code) === code);
+      const existing = state.employees.find((x) => String(x.code ?? "").trim() === code);
       const emp = {
         code,
         name: document.getElementById("empName").value.trim(),
@@ -1142,30 +1253,36 @@
         pass: document.getElementById("empPass").value.trim(),
         salary: Number(document.getElementById("formEmpSalary").value || 0),
         bonus: Number(document.getElementById("formEmpBonus").value || 0),
-        advance: Number(document.getElementById("formEmpAdvance").value || 0)
+        advance: Number(document.getElementById("formEmpAdvance").value || 0),
+        updatedAt: Date.now()
       };
       if (existing) {
-        const idx = state.employees.findIndex((x) => String(x.code) === code);
+        const idx = state.employees.findIndex((x) => String(x.code ?? "").trim() === code);
         state.employees[idx] = emp;
       } else {
         state.employees.push(emp);
       }
       saveState(); renderAll();
-      if (db) { try { await setDoc(doc(db, "employees", emp.code), emp); setDbBadge(true); } catch {} }
+      const empSave = await saveDocSafe("employees", emp.code, emp);
       document.getElementById("resetEmpFormBtn").click();
-      showBox("appAlert", "تم حفظ الموظف.", true);
+      if (!empSave.ok) {
+        return showBox("appAlert", `تم حفظ الموظف محلياً فقط، تعذر رفعه للسحابة: ${empSave.error}`, false);
+      }
+      showBox("appAlert", "تم حفظ الموظف ومزامنته مع السحابة.", true);
     });
 
     document.getElementById("txForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const code = document.getElementById("txEmpSelect").value;
-      const emp = state.employees.find((x) => String(x.code) === String(code));
+      const code = String(document.getElementById("txEmpSelect").value ?? "").trim();
+      const emp = state.employees.find((x) => String(x.code ?? "").trim() === code);
       if (!emp) return;
       const type = document.getElementById("txType").value;
       const amount = Number(document.getElementById("txAmount").value || 0);
       const note = document.getElementById("txNote").value.trim();
       if (type === "سلفة") emp.advance = Number(emp.advance || 0) + amount;
       else emp.bonus = Number(emp.bonus || 0) + amount;
+      emp.updatedAt = Date.now();
+
       const tx = {
         id: `tx-${Date.now()}-${emp.code}`,
         time: new Date().toLocaleString("ar-EG"),
@@ -1174,26 +1291,29 @@
         code: emp.code,
         type,
         amount,
-        note
+        note,
+        updatedAt: Date.now()
       };
       state.transactions.push(tx);
       saveState(); renderAll();
-      if (db) {
-        try {
-          await setDoc(doc(db, "employees", emp.code), emp);
-          await setDoc(doc(db, "transactions", tx.id), tx);
-          setDbBadge(true);
-        } catch {}
-      }
+
+      const [empSave, txSave] = await Promise.all([
+        saveDocSafe("employees", emp.code, emp),
+        saveDocSafe("transactions", tx.id, tx)
+      ]);
       e.target.reset();
-      showBox("appAlert", `تم ترحيل ${type} بقيمة ${amount}.`, true);
+      if (!empSave.ok || !txSave.ok) {
+        return showBox("appAlert", `تم الترحيل محلياً فقط؛ تعذر المزامنة: ${empSave.error || txSave.error}`, false);
+      }
+      showBox("appAlert", `تم ترحيل ${type} بقيمة ${amount} ومزامنته.`, true);
     });
 
-    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-      localStorage.setItem(AUTH_KEY, JSON.stringify({
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const creds = {
         code: document.getElementById("setAdminCode").value.trim() || "1234",
         pass: document.getElementById("setAdminPass").value.trim() || "123456"
-      }));
+      };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(creds));
       showBox("appAlert", "تم حفظ الإعدادات.", true);
     });
 
@@ -1222,9 +1342,13 @@
       localStorage.clear(); sessionStorage.clear();
       if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); }
       state = { employees: [], attendance: [], transactions: [] };
+      setDbBadge(cloudReady);
       await renderQrDisplay(false);
       showBox("homeAlert", "تم تصفير الكاش.", true);
     });
+
+    window.addEventListener("beforeunload", stopEmpCamera);
+    window.addEventListener("online", () => { flushPendingQueue().then(() => syncFromCloud()); });
 
     await syncFromCloud();
     startRealtimeListeners();
@@ -1232,7 +1356,7 @@
 
     const savedEmp = sessionStorage.getItem("mlw_emp_code");
     if (savedEmp) {
-      const emp = (state.employees || []).find((x) => String(x.code) === String(savedEmp));
+      const emp = (state.employees || []).find((x) => String(x.code ?? "").trim() === String(savedEmp).trim());
       if (emp) openEmpPortal(emp);
     } else if (sessionStorage.getItem("mlw_role")) {
       openAdminShell(sessionStorage.getItem("mlw_role"));
