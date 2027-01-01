@@ -108,7 +108,7 @@
         <div class="grid">
           <div>
             <label for="adminCodeInput">كود الأدمن</label>
-            <input id="adminCodeInput" type="text" placeholder="أدخل كود الأدمن" required />
+            <input id="adminCodeInput" type="text" placeholder="مثال: 1234" required />
           </div>
           <div>
             <label for="adminPassInput">كلمة مرور الأدمن</label>
@@ -133,7 +133,7 @@
         <div class="grid">
           <div>
             <label for="empLoginCode">كود الموظف (خاص بكل موظف)</label>
-            <input id="empLoginCode" type="text" placeholder="مثال: 101" required />
+            <input id="empLoginCode" type="text" placeholder="مثال: 100" required />
           </div>
           <div>
             <label for="empLoginPass">كلمة المرور</label>
@@ -290,7 +290,7 @@
         <h3 style="margin-top:0;">إضافة / تعديل موظف (كود فريد لكل موظف)</h3>
         <form id="empForm" class="no-print">
           <div class="grid">
-            <div><label>كود الموظف (فريد)</label><input id="empCode" type="text" placeholder="مثال: 101" required /></div>
+            <div><label>كود الموظف (فريد)</label><input id="empCode" type="text" placeholder="مثال: 100" required /></div>
             <div><label>الاسم</label><input id="empName" type="text" required /></div>
             <div><label>رقم واتساب (اختياري)</label><input id="empPhone" type="text" placeholder="2010xxxxxxxx" /></div>
             <div><label>الوظيفة / الموقع</label><input id="empRole" type="text" placeholder="فني إضاءة / معرض" /></div>
@@ -365,11 +365,11 @@
       appId: "1:117490939623:web:ded6edc3466a63965f9442"
     };
 
-    const STORE_KEY = "mlw_lighting_state_v9";
-    const LEGACY_KEYS = ["mlw_lighting_state_v8", "mlw_lighting_state_v7", "mlw_lighting_state_v6", "mlw_lighting_state_v5", "mlw_lighting_state_v4", "mlw_lighting_state_v3"];
-    const AUTH_KEY = "mlw_admin_creds_v9";
-    const TOKEN_KEY = "mlw_daily_token_v9";
-    const QR_UNLOCK_KEY = "mlw_qr_unlocked_day_v9";
+    const STORE_KEY = "mlw_lighting_state_v10";
+    const LEGACY_KEYS = ["mlw_lighting_state_v9", "mlw_lighting_state_v8", "mlw_lighting_state_v7", "mlw_lighting_state_v6", "mlw_lighting_state_v5", "mlw_lighting_state_v4", "mlw_lighting_state_v3"];
+    const AUTH_KEY = "mlw_admin_creds_v10";
+    const TOKEN_KEY = "mlw_daily_token_v10";
+    const QR_UNLOCK_KEY = "mlw_qr_unlocked_day_v10";
     const defaultCreds = { code: "1234", pass: "123456" };
 
     let auth, db, cloudReady = false, currentEmp = null, camStream = null, rafId = null, liveStarted = false;
@@ -511,12 +511,12 @@
 
     function refreshCurrentEmpPortal() {
       if (!currentEmp) return;
-      const fresh = (state.employees || []).find((x) => String(x.code) === String(currentEmp.code));
+      const fresh = (state.employees || []).find((x) => String(x.code).trim() === String(currentEmp.code).trim());
       if (fresh) openEmpPortal(fresh);
     }
 
     async function syncFromCloud() {
-      if (!db) return setDbBadge(false);
+      if (!db) return { ok: false, error: "Firestore غير مهيأ" };
       try {
         const [empSnap, attSnap, txSnap] = await Promise.all([
           getDocs(collection(db, "employees")),
@@ -532,7 +532,11 @@
         setDbBadge(true);
         refreshCurrentEmpPortal();
         await syncDailyToken(false);
-      } catch { setDbBadge(false); }
+        return { ok: true };
+      } catch (err) {
+        setDbBadge(false);
+        return { ok: false, error: err?.message || "تعذر الاتصال بـ Firestore" };
+      }
     }
 
     function startRealtimeListeners() {
@@ -803,13 +807,19 @@
       e.preventDefault();
       const code = document.getElementById("empLoginCode").value.trim();
       const pass = document.getElementById("empLoginPass").value.trim();
-      await syncFromCloud();
+      const syncResult = await syncFromCloud();
       startRealtimeListeners();
-      const emp = (state.employees || []).find((x) => String(x.code).trim() === code && String(x.pass ?? "").trim() === pass);
-      if (!emp) return showBox("homeAlert", "الكود أو كلمة المرور غير صحيحة.");
+      const empByCode = (state.employees || []).find((x) => String(x.code ?? "").trim() === code);
+      if (!empByCode) {
+        const suffix = syncResult.ok ? "" : `\nتنبيه السحابة: ${syncResult.error}`;
+        return showBox("homeAlert", `كود الموظف (${code}) غير مسجل في النظام. تأكد من إضافته من لوحة الأدمن.${suffix}`);
+      }
+      if (String(empByCode.pass ?? "").trim() !== pass) {
+        return showBox("homeAlert", "كلمة المرور غير صحيحة لهذا الموظف.");
+      }
       await syncDailyToken(false);
-      sessionStorage.setItem("mlw_emp_code", String(emp.code));
-      openEmpPortal(emp);
+      sessionStorage.setItem("mlw_emp_code", String(empByCode.code));
+      openEmpPortal(empByCode);
     });
 
     document.getElementById("empChangePassForm").addEventListener("submit", async (e) => {
@@ -1019,8 +1029,8 @@
     });
 
     document.getElementById("syncBtn").addEventListener("click", async () => {
-      await syncFromCloud(); renderAll();
-      showBox("appAlert", cloudReady ? "تمت المزامنة مع Firestore." : "العمل مستمر محلياً.", cloudReady);
+      const res = await syncFromCloud(); renderAll();
+      showBox("appAlert", res.ok ? "تمت المزامنة مع Firestore." : `العمل مستمر محلياً (${res.error}).`, res.ok);
     });
     document.getElementById("printBtn").addEventListener("click", () => window.print());
     document.getElementById("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem("mlw_role"); location.reload(); });
