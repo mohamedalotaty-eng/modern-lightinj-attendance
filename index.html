@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f1f3d" />
-  <title>عالم الإضاءة الحديثة — الحضور والرواتب (QR)</title>
+  <title>عالم الإضاءة الحديثة — الحضور والرواتب (كود 6 أرقام)</title>
   <style>
     :root {
       --navy: #0f1f3d;
@@ -56,12 +56,16 @@
     button.primary { background: var(--navy); color: #fff; border: none; cursor: pointer; font-weight: 700; }
     button.gold { background: var(--gold); color: #111; border: none; cursor: pointer; font-weight: 700; }
     button.danger { background: var(--err); color: #fff; border: none; cursor: pointer; font-weight: 700; }
-    .qr-box {
+    .otp-box {
       display: flex; flex-direction: column; align-items: center; gap: 10px;
-      padding: 18px; border: 2px dashed var(--gold); border-radius: 12px; background: var(--gold-soft);
-      max-width: 390px; margin: 12px auto; text-align: center;
+      padding: 22px; border: 2px dashed var(--gold); border-radius: 12px; background: var(--gold-soft);
+      max-width: 420px; margin: 12px auto; text-align: center;
     }
-    .qr-box img, .qr-box canvas { width: 230px; height: 230px; background: #fff; padding: 8px; border-radius: 8px; }
+    .otp-digits {
+      font-size: 2.6rem; font-weight: 800; letter-spacing: 10px;
+      color: var(--navy); background: #fff; padding: 10px 22px; border-radius: 10px;
+      border: 1px solid #ecd79a; font-family: monospace;
+    }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi { background: var(--gold-soft); border: 1px solid #ecd79a; border-radius: 10px; padding: 12px; }
     .kpi small { color: var(--muted); display: block; font-size: .8rem; }
@@ -89,12 +93,11 @@
   </header>
 
   <div class="container">
-    <!-- شاشة الدخول الموحدة (أدمن أو موظف) -->
     <div id="loginCard" class="card" style="max-width:580px;margin:26px auto;">
       <h2 style="margin-top:0">تسجيل الدخول</h2>
       <div class="tabs" style="margin-bottom:12px">
         <button type="button" id="modeAdminBtn" class="tab-btn active" onclick="setLoginMode('admin')">دخول الأدمن</button>
-        <button type="button" id="modeEmpBtn" class="tab-btn" onclick="setLoginMode('employee')">دخول الموظف (تسجيل حضور + رصيدي)</button>
+        <button type="button" id="modeEmpBtn" class="tab-btn" onclick="setLoginMode('employee')">دخول الموظف (رقم الحضور + رصيدي)</button>
       </div>
 
       <div id="adminLoginFields">
@@ -159,7 +162,6 @@
       <div id="loginMsg"></div>
     </div>
 
-    <!-- واجهة الموظف (الباركود + تسجيل الحضور + رصيدي + تغيير باسورده) -->
     <div id="empSection" class="hidden">
       <div class="card">
         <h3 style="margin-top:0">مرحباً <span id="empWelcomeName"></span> (<code id="empWelcomeCode"></code>)</h3>
@@ -167,11 +169,11 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">تسجيل حضور / انصراف بالباركود النشط</h3>
+        <h3 style="margin-top:0">تسجيل حضور / انصراف برقم الأدمن (6 أرقام)</h3>
         <div class="row">
           <div>
-            <label>الرمز الظاهر على شاشة الأدمن</label>
-            <input id="empQrInput" placeholder="MLW-..." style="min-width:220px" />
+            <label>الرقم المؤقت من الأدمن</label>
+            <input id="empOtpInput" inputmode="numeric" maxlength="6" placeholder="000000" style="width:170px;font-size:1.15rem;letter-spacing:4px;text-align:center" />
           </div>
           <div>
             <label>النوع</label>
@@ -202,39 +204,39 @@
       </div>
     </div>
 
-    <!-- واجهة الأدمن الكاملة -->
     <div id="adminSection" class="hidden">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="qrTab" onclick="switchTab('qrTab', this)">QR اليوم (كل 5 دقائق)</button>
+        <button class="tab-btn active" data-tab="otpTab" onclick="switchTab('otpTab', this)">رقم الحضور (كل 5 دقائق)</button>
         <button class="tab-btn" data-tab="scanTab" onclick="switchTab('scanTab', this)">تسجيل بالنيابة عن موظف</button>
         <button class="tab-btn" data-tab="payrollTab" onclick="switchTab('payrollTab', this)">الموظفين والرواتب</button>
         <button class="tab-btn" data-tab="passTab" onclick="switchTab('passTab', this)">تعديل كلمات السر</button>
         <button class="tab-btn" data-tab="logsTab" onclick="switchTab('logsTab', this)">سجل الحضور</button>
       </div>
 
-      <div id="qrTab" class="card">
-        <h3 style="margin-top:0">شاشة الجهاز الرئيسي — كود يومي يتحدث كل 5 دقائق</h3>
-        <div class="qr-box">
-          <img id="qrImg" alt="QR Code" />
-          <canvas id="qrCanvas" class="hidden"></canvas>
-          <div>تاريخ اليوم: <strong id="qrDate"></strong></div>
-          <div>الرمز الحالي: <code id="qrCodeText"></code></div>
-          <div>ينتهي خلال: <strong id="qrCountdown">05:00</strong></div>
-          <button class="gold" onclick="rotateQr(true)">توليد رمز جديد الآن</button>
+      <div id="otpTab" class="card">
+        <h3 style="margin-top:0">شاشة الأدمن — رقم حضور مؤقت يتغير كل 5 دقائق</h3>
+        <div class="otp-box">
+          <div>تاريخ اليوم: <strong id="otpDate"></strong></div>
+          <div id="otpCodeText" class="otp-digits">------</div>
+          <div>ينتهي خلال: <strong id="otpCountdown">05:00</strong></div>
+          <div class="row">
+            <button class="gold" onclick="rotateOtp(true)">توليد رقم جديد الآن</button>
+            <button type="button" class="eye-btn" onclick="copyOtp()">نسخ الرقم</button>
+          </div>
         </div>
-        <div id="qrMsg"></div>
+        <div id="otpMsg"></div>
       </div>
 
       <div id="scanTab" class="card hidden">
-        <h3 style="margin-top:0">تسجيل حضور / انصراف بالرمز</h3>
+        <h3 style="margin-top:0">تسجيل حضور / انصراف برقم الأدمن</h3>
         <div class="row">
           <div>
             <label>كود الموظف</label>
             <input id="scanEmpCode" placeholder="مثال: 101" />
           </div>
           <div>
-            <label>الرمز الظاهر على الشاشة</label>
-            <input id="scanQrInput" placeholder="MLW-..." />
+            <label>الرقم المؤقت (6 أرقام)</label>
+            <input id="scanOtpInput" inputmode="numeric" maxlength="6" placeholder="000000" style="width:140px" />
           </div>
           <div>
             <label>النوع</label>
@@ -358,7 +360,7 @@
                 <th>الكود</th>
                 <th>الاسم</th>
                 <th>النوع</th>
-                <th>الرمز</th>
+                <th>الرقم</th>
               </tr>
             </thead>
             <tbody id="logsBody"></tbody>
@@ -384,15 +386,13 @@
     };
 
     const ALLOWED_ADMIN_EMAIL = "admin@mlw-lighting.local";
-    const STORAGE_KEY = "mlw_attendance_state_v7";
+    const STORAGE_KEY = "mlw_attendance_state_otp_v1";
     const API_KEY_STORAGE = "mlw_custom_firebase_api_key";
-    const QR_INTERVAL_SEC = 300;
+    const OTP_INTERVAL_SEC = 300;
 
-    let db = null, auth = null, isCloudConnected = false, unsubscribers = [], qrTimer = null;
-    let currentRole = null; // "admin" | "employee" | null
-    let activeEmployeeCode = null;
-    let loginMode = "admin";
-    let currentQr = { code: "", expiresAt: 0 };
+    let db = null, auth = null, isCloudConnected = false, unsubscribers = [], otpTimer = null;
+    let currentRole = null, activeEmployeeCode = null, loginMode = "admin";
+    let currentOtp = { code: "", expiresAt: 0 };
     let state = loadLocalState();
 
     function getActiveFirebaseConfig() {
@@ -468,7 +468,7 @@
 
     function lockAllUI() {
       stopRealtimeListeners();
-      clearInterval(qrTimer);
+      clearInterval(otpTimer);
       currentRole = null;
       activeEmployeeCode = null;
       document.getElementById("adminSection").classList.add("hidden");
@@ -546,21 +546,27 @@
         db.collection("qr_codes").doc(todayStr()).onSnapshot((doc) => {
           if (doc.exists) {
             const data = doc.data();
-            if (data.code && data.code !== currentQr.code) {
-              currentQr = { code: data.code, expiresAt: data.expiresAt || (Date.now() + QR_INTERVAL_SEC * 1000) };
-              syncQrDisplay();
+            const code = String(data.otp || data.code || "");
+            if (code && code !== currentOtp.code) {
+              currentOtp = { code, expiresAt: data.expiresAt || (Date.now() + OTP_INTERVAL_SEC * 1000) };
+              syncOtpDisplay();
             }
           }
         })
       );
     }
 
-    function syncQrDisplay() {
-      if (!currentQr.code) return;
-      document.getElementById("qrDate").textContent = todayStr();
-      document.getElementById("qrCodeText").textContent = currentQr.code;
-      document.getElementById("scanQrInput").value = currentQr.code;
-      renderQrVisual(currentQr.code);
+    function syncOtpDisplay() {
+      if (!currentOtp.code) return;
+      document.getElementById("otpDate").textContent = todayStr();
+      document.getElementById("otpCodeText").textContent = currentOtp.code;
+      document.getElementById("scanOtpInput").value = currentOtp.code;
+    }
+
+    function copyOtp() {
+      if (!currentOtp.code) return;
+      navigator.clipboard?.writeText(currentOtp.code).catch(() => {});
+      document.getElementById("otpMsg").innerHTML = `<div class="msg msg-ok">تم نسخ الرقم: ${currentOtp.code}</div>`;
     }
 
     async function login() {
@@ -642,7 +648,7 @@
       const rb = document.getElementById("roleBadge");
       rb.textContent = "أدمن";
       rb.className = "badge badge-ok";
-      startQrLoop();
+      startOtpLoop();
       renderPayroll();
       renderLogs();
       renderPassSelect();
@@ -736,54 +742,32 @@
       document.getElementById("empNewPassInput").value = "";
     }
 
-    function renderQrVisual(text) {
-      const img = document.getElementById("qrImg");
-      const canvas = document.getElementById("qrCanvas");
-      canvas.classList.add("hidden");
-      img.classList.remove("hidden");
-      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(text)}`;
-      img.onerror = () => {
-        img.classList.add("hidden");
-        canvas.classList.remove("hidden");
-        const ctx = canvas.getContext("2d");
-        canvas.width = 230; canvas.height = 230;
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 230, 230);
-        ctx.strokeStyle = "#0f1f3d"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 210, 210);
-        ctx.fillStyle = "#0f1f3d"; ctx.font = "bold 13px monospace"; ctx.textAlign = "center";
-        ctx.fillText("QR OFFLINE", 115, 95);
-        ctx.fillText(text.slice(0, 18), 115, 120);
-        ctx.fillText(text.slice(18), 115, 140);
-      };
-    }
-
-    async function rotateQr(manual = false) {
+    async function rotateOtp(manual = false) {
       if (currentRole !== "admin" || !isCloudConnected || !db) return;
-      const ymd = todayStr().replace(/-/g, "");
-      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
-      const code = `MLW-${ymd}-${Date.now().toString().slice(-4)}-${rand}`;
-      currentQr = { code, expiresAt: Date.now() + QR_INTERVAL_SEC * 1000 };
-      syncQrDisplay();
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      currentOtp = { code: otp, expiresAt: Date.now() + OTP_INTERVAL_SEC * 1000 };
+      syncOtpDisplay();
       try {
-        await db.collection("qr_codes").doc(todayStr()).set({ code, updatedAt: new Date().toISOString(), expiresAt: currentQr.expiresAt }, { merge: true });
+        await db.collection("qr_codes").doc(todayStr()).set({ otp, code: otp, updatedAt: new Date().toISOString(), expiresAt: currentOtp.expiresAt }, { merge: true });
       } catch (_) {}
-      if (manual) document.getElementById("qrMsg").innerHTML = '<div class="msg msg-ok">تم توليد رمز جديد ومزامنته.</div>';
+      if (manual) document.getElementById("otpMsg").innerHTML = `<div class="msg msg-ok">تم توليد رقم جديد: ${otp}</div>`;
     }
 
-    function startQrLoop() {
-      if (!currentQr.code) rotateQr(false);
-      clearInterval(qrTimer);
-      qrTimer = setInterval(() => {
-        const rem = Math.max(0, Math.floor((currentQr.expiresAt - Date.now()) / 1000));
-        document.getElementById("qrCountdown").textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
-        if (rem <= 0) rotateQr(false);
+    function startOtpLoop() {
+      if (!currentOtp.code) rotateOtp(false);
+      clearInterval(otpTimer);
+      otpTimer = setInterval(() => {
+        const rem = Math.max(0, Math.floor((currentOtp.expiresAt - Date.now()) / 1000));
+        document.getElementById("otpCountdown").textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
+        if (rem <= 0) rotateOtp(false);
       }, 1000);
     }
 
-    async function recordAttendance(code, qr, type, msgElId) {
+    async function recordAttendance(code, otp, type, msgElId) {
       const msg = document.getElementById(msgElId);
       const emp = state.employees.find(e => e.code === code);
       if (!emp) return (msg.innerHTML = '<div class="msg msg-err">كود الموظف غير موجود.</div>');
-      if (!currentQr.code || qr !== currentQr.code) return (msg.innerHTML = '<div class="msg msg-err">الرمز غير مطابق للرمز النشط أو منتهي.</div>');
+      if (!currentOtp.code || otp !== currentOtp.code) return (msg.innerHTML = '<div class="msg msg-err">الرقم غير مطابق للرقم النشط أو منتهي.</div>');
 
       const today = todayStr();
       if (type === "IN" && state.logs.some(l => l.code === emp.code && l.type === "IN" && l.date === today)) {
@@ -791,7 +775,7 @@
       }
 
       const now = new Date();
-      const entry = { date: today, time: now.toTimeString().slice(0, 8), ts: now.getTime(), code: emp.code, name: emp.name, type, qr };
+      const entry = { date: today, time: now.toTimeString().slice(0, 8), ts: now.getTime(), code: emp.code, name: emp.name, type, otp };
       if (isCloudConnected && db) {
         try {
           await db.collection("attendance_logs").add(entry);
@@ -810,7 +794,7 @@
     function submitAdminAttendance() {
       recordAttendance(
         document.getElementById("scanEmpCode").value.trim(),
-        document.getElementById("scanQrInput").value.trim(),
+        document.getElementById("scanOtpInput").value.trim(),
         document.getElementById("scanType").value,
         "scanMsg"
       );
@@ -819,7 +803,7 @@
     function submitEmployeeAttendance() {
       recordAttendance(
         activeEmployeeCode,
-        document.getElementById("empQrInput").value.trim(),
+        document.getElementById("empOtpInput").value.trim(),
         document.getElementById("empScanType").value,
         "empScanMsg"
       );
@@ -897,7 +881,7 @@
       if (!tbody) return;
       tbody.innerHTML = "";
       state.logs.slice(0, 100).forEach(l => {
-        tbody.insertAdjacentHTML("beforeend", `<tr><td>${l.date || ""}</td><td>${l.time || ""}</td><td>${l.code || ""}</td><td>${l.name || ""}</td><td>${l.type === "IN" ? "حضور" : "انصراف"}</td><td><code>${l.qr || ""}</code></td></tr>`);
+        tbody.insertAdjacentHTML("beforeend", `<tr><td>${l.date || ""}</td><td>${l.time || ""}</td><td>${l.code || ""}</td><td>${l.name || ""}</td><td>${l.type === "IN" ? "حضور" : "انصراف"}</td><td><code>${l.otp || l.qr || ""}</code></td></tr>`);
       });
     }
 
