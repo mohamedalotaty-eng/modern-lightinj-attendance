@@ -3,277 +3,1058 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>باركود اليوم - عالم الإضاءة الحديثة</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>عالم الإضاءة الحديثة — الحضور والرواتب والباركود اليومي</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
-    :root {
-      --bg-1: #061124;
-      --bg-2: #0c2347;
-      --card: #0f2952;
-      --accent: #38bdf8;
-      --accent-2: #2563eb;
-      --border: rgba(125, 211, 252, 0.28);
-      --text: #f0f9ff;
-      --muted: #93c5fd;
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #eef2f6; color: #16202c; }
+    header {
+      background: #111d2d; color: #fff; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
-
-    body {
-      min-height: 100vh;
-      background: linear-gradient(160deg, var(--bg-1), var(--bg-2));
-      color: var(--text);
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 5px 11px; border-radius: 999px; font-size: 12px; background: #2b3d54; }
+    .badge.ok { background: #167c49; }
+    .badge.warn { background: #a32b2f; }
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 14px; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 20px;
+      box-shadow: 0 6px 22px rgba(17, 29, 45, 0.07); margin-bottom: 16px;
     }
-
-    .wrap {
-      width: 100%;
-      max-width: 640px;
-      display: grid;
-      gap: 16px;
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid #cbd5e1; background: #f1f5f9; color: #16202c;
+      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: bold;
     }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 18px 40px rgba(2, 10, 25, 0.55);
+    .tab-btn.active { background: #111d2d; color: #fff; border-color: #111d2d; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
+    .stat small { color: #475569; display: block; margin-bottom: 4px; }
+    .stat strong { font-size: 20px; color: #111d2d; }
+    label { display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 14px; background: #fff;
     }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .title-group h1 { font-size: 20px; color: #fff; }
-    .title-group p { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
     .btn {
-      border: none;
-      border-radius: 11px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #fff;
-      cursor: pointer;
+      border: none; border-radius: 8px; padding: 9px 13px;
+      cursor: pointer; font-weight: bold; font-size: 13px; text-decoration: none; display: inline-block;
     }
-
-    .btn-ghost { background: rgba(56, 189, 248, 0.14); border: 1px solid var(--border); }
-    .btn-blue { background: var(--accent-2); }
-    .btn-sky { background: #0284c7; }
-    .btn-navy { background: #0369a1; }
-
-    .qr-card {
-      background: #ffffff;
-      border: 3px solid var(--accent);
-      border-radius: 18px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.22);
+    .btn-primary { background: #d49b1a; color: #111d2d; }
+    .btn-dark { background: #111d2d; color: #fff; }
+    .btn-soft { background: #e2e8f0; color: #1e293b; }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .alert {
+      margin-top: 12px; padding: 11px 14px; border-radius: 8px;
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      font-size: 13px; display: none; white-space: pre-wrap;
     }
-
-    #qrBox {
-      min-height: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .alert.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .filter-bar {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 12px; margin-bottom: 14px;
     }
-
-    .token-box {
-      background: #071326;
-      color: #7dd3fc;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-weight: bold;
-      letter-spacing: 1px;
-      direction: ltr;
+    .print-filter-note { display: none; font-size: 13px; color: #334155; margin-bottom: 10px; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; }
+    th { background: #f8fafc; }
+    .qr-box {
+      border: 2px dashed #94a3b8; border-radius: 12px; padding: 18px;
+      text-align: center; background: #f8fafc; max-width: 390px; margin: 12px auto;
     }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+    .qr-box canvas { display: block; margin: 10px auto; background: #fff; border-radius: 8px; }
+    .token-pill {
+      display: inline-block; background: #111d2d; color: #facc15;
+      padding: 7px 14px; border-radius: 8px; font-weight: bold; letter-spacing: 1px; margin: 6px 0;
     }
-
-    .status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--accent);
-      text-align: center;
-      min-height: 20px;
-    }
-
-    .emp-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .emp-form input, .emp-form select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #081833;
-      color: #fff;
-      font-size: 13px;
-    }
-
-    .emp-form .full { grid-column: 1 / -1; }
-
-    @media (max-width: 560px) {
-      .grid-3, .emp-form { grid-template-columns: 1fr; }
+    video { width: 100%; max-width: 420px; border-radius: 10px; background: #0f172a; display: none; margin-top: 10px; }
+    #adminShell, #empPortal, #qrDisplayCard { display: none; }
+    @media print {
+      header, .tabs, .no-print, #homeCard, #empPortal, #qrDisplayCard { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+      .print-filter-note { display: block; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="panel">
-      <div class="header">
-        <div class="title-group">
-          <h1>باركود اليوم (مفتوح لليوم بالكامل)</h1>
-          <p id="dayInfo">التاريخ: 01-01-2027 • مسار الرمز: system_qr/active</p>
+  <header>
+    <div>
+      <strong>عالم الإضاءة الحديثة</strong>
+      <div style="font-size:12px;opacity:.85;">طنطا / محلة مرحوم</div>
+    </div>
+    <div class="badges">
+      <span id="dayBadge" class="badge">اليوم: --</span>
+      <span id="qrLockBadge" class="badge warn">باركود اليوم: مقفول</span>
+      <span id="authStatus" class="badge warn">غير مسجل</span>
+      <span id="dbStatus" class="badge warn">محلي أولاً</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="homeCard" class="card">
+      <h2 style="margin-top:0;">الصفحة الرئيسية</h2>
+      <div class="tabs">
+        <button id="homeTabAdmin" class="tab-btn active" type="button">الأدمن</button>
+        <button id="homeTabEmp" class="tab-btn" type="button">الموظف</button>
+        <button id="homeTabQr" class="tab-btn" type="button">رمز باركود اليوم (أدمن فقط)</button>
+      </div>
+
+      <form id="adminLoginForm">
+        <div class="grid">
+          <div>
+            <label for="adminCodeInput">كود الأدمن</label>
+            <input id="adminCodeInput" type="text" placeholder="مثال: 1234" required />
+          </div>
+          <div>
+            <label for="adminPassInput">كلمة مرور الأدمن</label>
+            <input id="adminPassInput" type="password" placeholder="أدخل كلمة المرور" required />
+          </div>
+          <div>
+            <label for="authEmailInput">بريد Firebase Auth (اختياري)</label>
+            <input id="authEmailInput" type="email" placeholder="admin@example.com" />
+          </div>
+          <div>
+            <label for="authPassInput">كلمة سر Auth (اختياري)</label>
+            <input id="authPassInput" type="password" placeholder="لو فاضي يدخل بالكود" />
+          </div>
         </div>
-        <div class="top-actions">
-          <button class="btn btn-ghost" onclick="history.back()">العودة للرئيسية</button>
-          <button class="btn btn-ghost" onclick="toggleEmpBox()">تعديل موظف</button>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">دخول الأدمن</button>
+          <button id="clearAllBtn" class="btn btn-danger" type="button">تصفير الكاش</button>
+        </div>
+      </form>
+
+      <form id="empLoginForm" style="display:none;">
+        <div class="grid">
+          <div>
+            <label for="empLoginCode">كود الموظف (خاص بكل موظف)</label>
+            <input id="empLoginCode" type="text" placeholder="مثال: 100" required />
+          </div>
+          <div>
+            <label for="empLoginPass">كلمة المرور</label>
+            <input id="empLoginPass" type="password" placeholder="أدخل كلمة المرور" required />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" type="submit">دخول الموظف</button>
+        </div>
+      </form>
+
+      <form id="qrUnlockForm" style="display:none;">
+        <p style="margin-top:0;color:#334155;">هذه الصفحة مخصصة للأدمن فقط ولا يمكن لأي موظف فتحها. بعد إدخال كلمة السر اليومية يظل باركود اليوم مفتوحاً طوال اليوم على هذا الجهاز.</p>
+        <div class="grid">
+          <div>
+            <label for="qrAdminPassInput">كلمة سر الأدمن لفتح باركود اليوم</label>
+            <input id="qrAdminPassInput" type="password" placeholder="أدخل كلمة مرور الأدمن" required />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-dark" type="submit">فتح باركود اليوم</button>
+        </div>
+      </form>
+
+      <div id="homeAlert" class="alert"></div>
+    </div>
+
+    <div id="qrDisplayCard" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;">رمز باركود اليوم (مفتوح لليوم بالكامل)</h2>
+          <small id="qrUnlockedMeta" style="color:#475569;"></small>
+        </div>
+        <div class="actions" style="margin:0;">
+          <button id="qrBackHomeBtn" class="btn btn-soft" type="button">العودة للرئيسية</button>
+          <button id="qrLockBtn" class="btn btn-danger" type="button">قفل الباركود</button>
         </div>
       </div>
 
-      <div class="qr-card">
-        <div id="qrBox"></div>
-        <div class="token-box" id="tokenValue">MLW-20270101-D90Q</div>
+      <div class="qr-box">
+        <div id="qrBoxDay" style="font-size:13px;color:#475569;"></div>
+        <div id="qrBoxToken" class="token-pill">--</div>
+        <canvas id="dailyQrCanvas" width="230" height="230"></canvas>
+        <div class="actions" style="justify-content:center;">
+          <button id="copyTokenBtn" class="btn btn-soft" type="button">نسخ الرمز</button>
+          <button id="rotateTokenBtn" class="btn btn-primary" type="button">تجديد رمز اليوم</button>
+          <a id="shareWaBtn" class="btn btn-green" target="_blank" rel="noopener">إرسال واتساب</a>
+        </div>
+      </div>
+      <div id="qrAlert" class="alert"></div>
+    </div>
+
+    <div id="empPortal" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h2 id="empNameTitle" style="margin:0;">--</h2>
+          <small id="empMetaTitle" style="color:#475569;"></small>
+        </div>
+        <button id="empLogoutBtn" class="btn btn-soft" type="button">خروج</button>
       </div>
 
-      <div class="grid-3">
-        <button class="btn btn-sky" onclick="copyToken()">نسخ الرمز</button>
-        <button class="btn btn-blue" onclick="regenToken()">تجديد رمز اليوم</button>
-        <button class="btn btn-navy" onclick="sendWhatsApp()">إرسال واتساب</button>
+      <div class="stats" style="margin-top:14px;">
+        <div class="stat"><small>الراتب الشهري</small><strong id="empSalary">0</strong></div>
+        <div class="stat"><small>مسحوباتك طول الشهر (السلف)</small><strong id="empAdvance">0</strong></div>
+        <div class="stat"><small>المكافآت</small><strong id="empBonus">0</strong></div>
+        <div class="stat"><small>الباقي عليك / الصافي</small><strong id="empNet">0</strong></div>
       </div>
 
-      <div class="status" id="statusBar">جاهز — نفس الرمز والوظائف الأساسية مفعلة.</div>
-    </section>
+      <div class="card" style="background:#f8fafc;border:1px solid #e2e8f0;">
+        <h3 style="margin-top:0;">اسكان حضور اليوم</h3>
+        <div class="grid">
+          <div>
+            <label for="empTypeSelect">نوع الحركة</label>
+            <select id="empTypeSelect">
+              <option value="حضور">حضور</option>
+              <option value="انصراف">انصراف</option>
+            </select>
+          </div>
+          <div>
+            <label for="empTokenInput">رمز باركود اليوم</label>
+            <input id="empTokenInput" type="text" placeholder="مثال: MLW-20270101-XXXX" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="empStartCamBtn" class="btn btn-dark" type="button">فتح الكاميرا (اسكان)</button>
+          <button id="empStopCamBtn" class="btn btn-soft" type="button">إيقاف الكاميرا</button>
+          <button id="empSubmitAttBtn" class="btn btn-green" type="button">تسجيل الحضور</button>
+        </div>
+        <video id="empVideo" playsinline muted></video>
+      </div>
 
-    <section class="panel" id="empPanel" style="display: none;">
-      <div class="header">
-        <div class="title-group">
-          <h1>تعديل بيانات الموظف</h1>
-          <p>مرتبط بمجموعة employees وبنفس صلاحية الأدمن</p>
+      <div class="card" style="background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:0;">
+        <h3 style="margin-top:0;">تغيير كلمة المرور الخاصة بي</h3>
+        <form id="empChangePassForm">
+          <div class="grid">
+            <div><label for="empOldPass">كلمة المرور الحالية</label><input id="empOldPass" type="password" required /></div>
+            <div><label for="empNewPass">كلمة المرور الجديدة</label><input id="empNewPass" type="password" minlength="4" required /></div>
+            <div><label for="empConfirmPass">تأكيد كلمة المرور الجديدة</label><input id="empConfirmPass" type="password" minlength="4" required /></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" type="submit">حفظ الباسورد الجديد</button></div>
+        </form>
+      </div>
+
+      <div id="empPortalAlert" class="alert"></div>
+    </div>
+
+    <div id="adminShell">
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="tabs" style="margin:0;">
+            <button class="tab-btn active" data-section="employeesSec" type="button">الموظفون والرواتب</button>
+            <button class="tab-btn" data-section="transactionsSec" type="button">السلف والمكافآت</button>
+            <button class="tab-btn" data-section="attendanceSec" type="button">سجل الحضور</button>
+            <button class="tab-btn" data-section="settingsSec" type="button">الإعدادات والباركود</button>
+          </div>
+          <div class="actions" style="margin:0;">
+            <button id="adminOpenQrBtn" class="btn btn-primary" type="button">فتح باركود اليوم</button>
+            <button id="syncBtn" class="btn btn-soft" type="button">مزامنة Firestore</button>
+            <button id="printBtn" class="btn btn-dark" type="button">طباعة</button>
+            <button id="logoutBtn" class="btn btn-danger" type="button">خروج</button>
+          </div>
+        </div>
+        <div id="appAlert" class="alert"></div>
+      </div>
+
+      <div class="card filter-bar no-print">
+        <div class="grid">
+          <div>
+            <label for="filterMonth">تصفية حسب الشهر</label>
+            <input id="filterMonth" type="month" />
+          </div>
+          <div>
+            <label for="filterEmp">تصفية حسب الموظف</label>
+            <select id="filterEmp">
+              <option value="">كل الموظفين</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;">
+            <button id="resetFilterBtn" class="btn btn-soft" type="button">عرض الكل</button>
+          </div>
         </div>
       </div>
 
-      <div class="emp-form">
-        <input type="text" id="empCode" placeholder="كود الموظف (مثال: EMP-01)" />
-        <input type="text" id="empName" placeholder="اسم الموظف" />
-        <input type="text" id="empRole" placeholder="الوظيفة / القسم" />
-        <select id="empActive">
-          <option value="true">نشط</option>
-          <option value="false">متوقف</option>
-        </select>
-        <button class="btn btn-blue full" onclick="saveEmployeeLocal()">حفظ التعديل (جاهز لربط Firestore)</button>
+      <div id="printFilterNote" class="print-filter-note">التقرير: كل الموظفين — كل الشهور</div>
+
+      <div class="stats">
+        <div class="stat"><small>عدد الموظفين</small><strong id="statCount">0</strong></div>
+        <div class="stat"><small>إجمالي الرواتب</small><strong id="statSalary">0</strong></div>
+        <div class="stat"><small>إجمالي السلف</small><strong id="statAdvance">0</strong></div>
+        <div class="stat"><small>صافي المستحق</small><strong id="statNet">0</strong></div>
       </div>
-      <div class="status" id="empStatus"></div>
-    </section>
+
+      <section id="employeesSec" class="card">
+        <h3 style="margin-top:0;">إضافة / تعديل موظف (كود فريد لكل موظف)</h3>
+        <form id="empForm" class="no-print">
+          <div class="grid">
+            <div><label>كود الموظف (فريد)</label><input id="empCode" type="text" placeholder="مثال: 100" required /></div>
+            <div><label>الاسم</label><input id="empName" type="text" required /></div>
+            <div><label>رقم واتساب (اختياري)</label><input id="empPhone" type="text" placeholder="2010xxxxxxxx" /></div>
+            <div><label>الوظيفة / الموقع</label><input id="empRole" type="text" placeholder="فني إضاءة / معرض" /></div>
+            <div><label>كلمة المرور</label><input id="empPass" type="text" value="1234" required /></div>
+            <div><label>الراتب الشهري</label><input id="empSalary" type="number" value="0" min="0" /></div>
+            <div><label>مكافآت</label><input id="empBonus" type="number" value="0" min="0" /></div>
+            <div><label>مسحوبات / سلف</label><input id="empAdvance" type="number" value="0" min="0" /></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" type="submit">حفظ الموظف</button></div>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th>الكود</th><th>الاسم</th><th>أيام الحضور</th><th>الموقع</th><th>الراتب</th>
+              <th>المكافأة</th><th>السلف</th><th>الصافي</th><th class="no-print">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </section>
+
+      <section id="transactionsSec" class="card" style="display:none;">
+        <h3 style="margin-top:0;">إضافة سلفة أو مكافأة</h3>
+        <form id="txForm" class="no-print">
+          <div class="grid">
+            <div><label>الموظف</label><select id="txEmpSelect" required></select></div>
+            <div><label>النوع</label><select id="txType"><option value="سلفة">سلفة</option><option value="مكافأة">مكافأة</option></select></div>
+            <div><label>المبلغ</label><input id="txAmount" type="number" min="1" required /></div>
+            <div><label>ملاحظة</label><input id="txNote" type="text" /></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" type="submit">ترحيل المبلغ</button></div>
+        </form>
+        <table>
+          <thead><tr><th>التاريخ</th><th>الكود</th><th>النوع</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </section>
+
+      <section id="attendanceSec" class="card" style="display:none;">
+        <h3 style="margin-top:0;">سجل الحضور والانصراف</h3>
+        <table>
+          <thead><tr><th>الوقت</th><th>اليوم</th><th>الرمز</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>الملاحظة</th></tr></thead>
+          <tbody id="attTableBody"></tbody>
+        </table>
+      </section>
+
+      <section id="settingsSec" class="card" style="display:none;">
+        <h3 style="margin-top:0;">إعدادات الأدمن والباركود اليومي</h3>
+        <div class="grid">
+          <div><label>كود الأدمن</label><input id="setAdminCode" type="text" /></div>
+          <div><label>كلمة مرور الأدمن</label><input id="setAdminPass" type="text" /></div>
+        </div>
+        <div class="actions">
+          <button id="saveSettingsBtn" class="btn btn-primary" type="button">حفظ الإعدادات</button>
+          <button id="exportJsonBtn" class="btn btn-soft" type="button">تصدير نسخة JSON</button>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <script>
-    const DAY_KEY = "20270101";
-    const DAY_LABEL = "01-01-2027";
-    let currentToken = "MLW-20270101-D90Q";
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, getDocs, setDoc, getDoc, doc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    function drawQR(token) {
-      const box = document.getElementById("qrBox");
-      const val = document.getElementById("tokenValue");
-      const status = document.getElementById("statusBar");
+    const firebaseConfig = {
+      apiKey: "AIzaSyD3g66jO_A0eStvwfZQfhlikF4bYWahKA4",
+      authDomain: "mlw-lighting-attendance.firebaseapp.com",
+      projectId: "mlw-lighting-attendance",
+      storageBucket: "mlw-lighting-attendance.firebasestorage.app",
+      messagingSenderId: "117490939623",
+      appId: "1:117490939623:web:ded6edc3466a63965f9442"
+    };
 
-      val.textContent = token;
-      box.innerHTML = "";
+    const STORE_KEY = "mlw_lighting_state_v10";
+    const LEGACY_KEYS = ["mlw_lighting_state_v9", "mlw_lighting_state_v8", "mlw_lighting_state_v7", "mlw_lighting_state_v6", "mlw_lighting_state_v5", "mlw_lighting_state_v4", "mlw_lighting_state_v3"];
+    const AUTH_KEY = "mlw_admin_creds_v10";
+    const TOKEN_KEY = "mlw_daily_token_v10";
+    const QR_UNLOCK_KEY = "mlw_qr_unlocked_day_v10";
+    const defaultCreds = { code: "1234", pass: "123456" };
 
-      if (typeof QRCode !== "undefined") {
-        new QRCode(box, {
-          text: token,
-          width: 205,
-          height: 205,
-          colorDark: "#061124",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.H
+    let auth, db, cloudReady = false, currentEmp = null, camStream = null, rafId = null, liveStarted = false;
+    try {
+      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch { db = null; }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function currentMonthKey() {
+      return todayKey().slice(0, 7);
+    }
+
+    function extractMonthKey(item) {
+      if (item.monthKey) return String(item.monthKey).slice(0, 7);
+      if (item.dayKey && /^\d{4}-\d{2}-\d{2}$/.test(item.dayKey)) return item.dayKey.slice(0, 7);
+      if (item.isoDate && /^\d{4}-\d{2}-\d{2}/.test(item.isoDate)) return item.isoDate.slice(0, 7);
+      const parsed = new Date(item.time || "");
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function randomSuffix() {
+      return Math.random().toString(36).substring(2, 6).toUpperCase();
+    }
+
+    function getLocalDailyToken(forceRotate = false) {
+      const day = todayKey();
+      const compact = day.replace(/-/g, "");
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch {}
+      if (!saved || saved.day !== day || forceRotate) {
+        saved = { day, token: `MLW-${compact}-${randomSuffix()}` };
+        localStorage.setItem(TOKEN_KEY, JSON.stringify(saved));
+      }
+      return saved;
+    }
+
+    async function syncDailyToken(forceRotate = false) {
+      const day = todayKey();
+      let current = getLocalDailyToken(forceRotate);
+      if (!db) return current;
+      try {
+        const ref = doc(db, "settings", "dailyToken");
+        if (forceRotate) {
+          await setDoc(ref, current, { merge: true });
+          setDbBadge(true);
+          return current;
+        }
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && data.day === day && data.token) {
+            current = { day: data.day, token: String(data.token).toUpperCase() };
+            localStorage.setItem(TOKEN_KEY, JSON.stringify(current));
+            setDbBadge(true);
+            return current;
+          }
+        }
+        await setDoc(ref, current, { merge: true });
+        setDbBadge(true);
+      } catch {}
+      return current;
+    }
+
+    function isQrUnlockedToday() {
+      return localStorage.getItem(QR_UNLOCK_KEY) === todayKey();
+    }
+
+    function setQrUnlockedToday(unlocked) {
+      if (unlocked) localStorage.setItem(QR_UNLOCK_KEY, todayKey());
+      else localStorage.removeItem(QR_UNLOCK_KEY);
+      renderQrBadge();
+    }
+
+    function renderQrBadge() {
+      const b = document.getElementById("qrLockBadge");
+      const open = isQrUnlockedToday();
+      b.textContent = open ? `باركود اليوم: مفتوح (${todayKey()})` : "باركود اليوم: مقفول";
+      b.className = open ? "badge ok" : "badge warn";
+    }
+
+    async function drawQr(canvas, text) {
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        try {
+          await window.QRCode.toCanvas(canvas, text, { width: 210, margin: 1 });
+          return;
+        } catch {}
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#111d2d";
+      ctx.font = "bold 14px Tahoma";
+      ctx.textAlign = "center";
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    }
+
+    function loadCreds() {
+      try { return { ...defaultCreds, ...JSON.parse(localStorage.getItem(AUTH_KEY) || "{}") }; }
+      catch { return { ...defaultCreds }; }
+    }
+
+    function loadState() {
+      for (const k of [STORE_KEY, ...LEGACY_KEYS]) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || "null");
+          if (parsed && (Array.isArray(parsed.employees) || Array.isArray(parsed.attendance))) {
+            return { employees: [], attendance: [], transactions: [], ...parsed };
+          }
+        } catch {}
+      }
+      return { employees: [], attendance: [], transactions: [] };
+    }
+
+    let state = loadState();
+    const saveState = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+    function showBox(id, msg, ok = false) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = ok ? "alert ok" : "alert";
+      el.style.display = "block";
+    }
+
+    function setDbBadge(ok) {
+      cloudReady = ok;
+      const b = document.getElementById("dbStatus");
+      b.textContent = ok ? "متصل بـ Firestore (مباشر)" : "محلي أولاً";
+      b.className = ok ? "badge ok" : "badge warn";
+    }
+
+    function refreshCurrentEmpPortal() {
+      if (!currentEmp) return;
+      const fresh = (state.employees || []).find((x) => String(x.code).trim() === String(currentEmp.code).trim());
+      if (fresh) openEmpPortal(fresh);
+    }
+
+    async function syncFromCloud() {
+      if (!db) return { ok: false, error: "Firestore غير مهيأ" };
+      try {
+        const [empSnap, attSnap, txSnap] = await Promise.all([
+          getDocs(collection(db, "employees")),
+          getDocs(collection(db, "attendance")),
+          getDocs(collection(db, "transactions"))
+        ]);
+        const empCloud = [], attCloud = [], txCloud = [];
+        empSnap.forEach((d) => empCloud.push({ id: d.id, ...d.data() }));
+        attSnap.forEach((d) => attCloud.push({ id: d.id, ...d.data() }));
+        txSnap.forEach((d) => txCloud.push({ id: d.id, ...d.data() }));
+        state = { employees: empCloud, attendance: attCloud, transactions: txCloud };
+        saveState();
+        setDbBadge(true);
+        refreshCurrentEmpPortal();
+        await syncDailyToken(false);
+        return { ok: true };
+      } catch (err) {
+        setDbBadge(false);
+        return { ok: false, error: err?.message || "تعذر الاتصال بـ Firestore" };
+      }
+    }
+
+    function startRealtimeListeners() {
+      if (!db || liveStarted) return;
+      liveStarted = true;
+      onSnapshot(collection(db, "employees"), (snap) => {
+        state.employees = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        saveState();
+        setDbBadge(true);
+        refreshCurrentEmpPortal();
+        renderAll();
+      }, () => setDbBadge(false));
+
+      onSnapshot(collection(db, "attendance"), (snap) => {
+        state.attendance = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        saveState();
+        setDbBadge(true);
+        renderAll();
+      }, () => setDbBadge(false));
+
+      onSnapshot(collection(db, "transactions"), (snap) => {
+        state.transactions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        saveState();
+        setDbBadge(true);
+        renderAll();
+      }, () => setDbBadge(false));
+
+      onSnapshot(doc(db, "settings", "dailyToken"), async (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data && data.day === todayKey() && data.token) {
+          localStorage.setItem(TOKEN_KEY, JSON.stringify({ day: data.day, token: String(data.token).toUpperCase() }));
+          setDbBadge(true);
+          await renderQrDisplay(false);
+        }
+      }, () => {});
+    }
+
+    function countAttendanceDays(code, monthFilter = "") {
+      const days = new Set(
+        (state.attendance || [])
+          .filter((a) => {
+            if (String(a.code).trim() !== String(code).trim() || a.type !== "حضور") return false;
+            if (monthFilter && extractMonthKey(a) !== monthFilter) return false;
+            return true;
+          })
+          .map((a) => a.dayKey || a.time)
+      );
+      return days.size;
+    }
+
+    function populateFilterEmployees() {
+      const sel = document.getElementById("filterEmp");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">كل الموظفين</option>` + (state.employees || [])
+        .map((e) => `<option value="${e.code}">${e.code} — ${e.name}</option>`).join("");
+      if ([...sel.options].some((o) => o.value === currentVal)) sel.value = currentVal;
+    }
+
+    async function renderQrDisplay(shouldSync = true) {
+      const { day, token } = shouldSync ? await syncDailyToken(false) : getLocalDailyToken(false);
+      document.getElementById("dayBadge").textContent = `اليوم: ${day}`;
+      document.getElementById("qrUnlockedMeta").textContent = `التاريخ: ${day} — مفتوح للأدمن طوال اليوم`;
+      document.getElementById("qrBoxDay").textContent = `باركود اليوم: ${day}`;
+      document.getElementById("qrBoxToken").textContent = token;
+      await drawQr(document.getElementById("dailyQrCanvas"), token);
+      const msg = `عالم الإضاءة الحديثة\nرمز حضور اليوم (${day}): ${token}\nالرابط: ${location.href}`;
+      document.getElementById("shareWaBtn").href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      renderQrBadge();
+    }
+
+    async function openQrDisplay() {
+      setQrUnlockedToday(true);
+      document.getElementById("homeCard").style.display = "none";
+      document.getElementById("adminShell").style.display = "none";
+      document.getElementById("empPortal").style.display = "none";
+      document.getElementById("qrDisplayCard").style.display = "block";
+      const b = document.getElementById("authStatus");
+      b.textContent = "أدمن: باركود اليوم";
+      b.className = "badge ok";
+      await renderQrDisplay(true);
+    }
+
+    function renderAll() {
+      renderQrDisplay(false);
+      populateFilterEmployees();
+
+      const monthFilter = document.getElementById("filterMonth").value.trim();
+      const empFilter = document.getElementById("filterEmp").value.trim();
+      const empObj = (state.employees || []).find((e) => String(e.code) === empFilter);
+      document.getElementById("printFilterNote").textContent =
+        `التقرير: ${empObj ? `${empObj.code} — ${empObj.name}` : "كل الموظفين"} — ${monthFilter || "كل الشهور"}`;
+
+      const filteredEmployees = (state.employees || []).filter((e) => !empFilter || String(e.code) === empFilter);
+      let sumSalary = 0, sumBonus = 0, sumAdvance = 0;
+
+      document.getElementById("empTableBody").innerHTML = filteredEmployees.map((e) => {
+        const salary = Number(e.salary || 0);
+        const filteredTx = (state.transactions || []).filter((t) => {
+          if (String(t.code).trim() !== String(e.code).trim()) return false;
+          if (monthFilter && extractMonthKey(t) !== monthFilter) return false;
+          return true;
         });
-        status.textContent = "تم رسم QR بنجاح (" + DAY_LABEL + ").";
+        const bonus = monthFilter
+          ? filteredTx.filter((t) => t.type === "مكافأة").reduce((s, t) => s + Number(t.amount || 0), 0)
+          : Number(e.bonus || 0);
+        const advance = monthFilter
+          ? filteredTx.filter((t) => t.type === "سلفة").reduce((s, t) => s + Number(t.amount || 0), 0)
+          : Number(e.advance || 0);
+        const net = salary + bonus - advance;
+        const daysCount = countAttendanceDays(e.code, monthFilter);
+        sumSalary += salary; sumBonus += bonus; sumAdvance += advance;
+        return `<tr>
+          <td>${e.code}</td><td>${e.name}</td><td><strong>${daysCount} يوم</strong></td><td>${e.role || "-"}</td>
+          <td>${salary}</td><td>${bonus}</td><td>${advance}</td><td><strong>${net}</strong></td>
+          <td class="no-print">
+            <button class="btn btn-soft" onclick="window.editEmployee('${e.code}')">تعديل</button>
+            <button class="btn btn-danger" onclick="window.removeEmployee('${e.code}')">حذف</button>
+          </td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="9">لا يوجد موظفون مطابقون للتصفية</td></tr>`;
+
+      document.getElementById("statCount").textContent = filteredEmployees.length;
+      document.getElementById("statSalary").textContent = sumSalary;
+      document.getElementById("statAdvance").textContent = sumAdvance;
+      document.getElementById("statNet").textContent = sumSalary + sumBonus - sumAdvance;
+
+      document.getElementById("txEmpSelect").innerHTML = (state.employees || [])
+        .map((e) => `<option value="${e.code}">${e.code} — ${e.name}</option>`).join("") || `<option value="">لا يوجد موظفون</option>`;
+
+      const filteredAtt = (state.attendance || []).filter((a) => {
+        if (empFilter && String(a.code).trim() !== empFilter) return false;
+        if (monthFilter && extractMonthKey(a) !== monthFilter) return false;
+        return true;
+      });
+      document.getElementById("attTableBody").innerHTML = filteredAtt.slice().reverse().map((a) =>
+        `<tr><td>${a.time}</td><td>${a.dayKey || "-"}</td><td>${a.token || "-"}</td><td>${a.code}</td><td>${a.name || "-"}</td><td>${a.type}</td><td>${a.note || "-"}</td></tr>`
+      ).join("") || `<tr><td colspan="7">لا توجد سجلات حضور مطابقة للتصفية</td></tr>`;
+
+      const filteredTx = (state.transactions || []).filter((t) => {
+        if (empFilter && String(t.code).trim() !== empFilter) return false;
+        if (monthFilter && extractMonthKey(t) !== monthFilter) return false;
+        return true;
+      });
+      document.getElementById("txTableBody").innerHTML = filteredTx.slice().reverse().map((t) =>
+        `<tr><td>${t.time}</td><td>${t.code}</td><td>${t.type}</td><td>${t.amount}</td><td>${t.note || "-"}</td></tr>`
+      ).join("") || `<tr><td colspan="5">لا توجد سلف أو مكافآت مطابقة للتصفية</td></tr>`;
+    }
+
+    function openEmpPortal(emp) {
+      currentEmp = emp;
+      const salary = Number(emp.salary || 0), advance = Number(emp.advance || 0), bonus = Number(emp.bonus || 0);
+      const net = salary + bonus - advance;
+
+      document.getElementById("homeCard").style.display = "none";
+      document.getElementById("adminShell").style.display = "none";
+      document.getElementById("qrDisplayCard").style.display = "none";
+      document.getElementById("empPortal").style.display = "block";
+
+      const badge = document.getElementById("authStatus");
+      badge.textContent = `موظف: ${emp.name}`;
+      badge.className = "badge ok";
+
+      document.getElementById("empNameTitle").textContent = emp.name;
+      document.getElementById("empMetaTitle").textContent = `كود: ${emp.code} — ${emp.role || "عالم الإضاءة الحديثة"}`;
+      document.getElementById("empSalary").textContent = salary;
+      document.getElementById("empAdvance").textContent = advance;
+      document.getElementById("empBonus").textContent = bonus;
+      document.getElementById("empNet").textContent = net;
+    }
+
+    function openAdminShell(role) {
+      document.getElementById("homeCard").style.display = "none";
+      document.getElementById("empPortal").style.display = "none";
+      document.getElementById("qrDisplayCard").style.display = "none";
+      document.getElementById("adminShell").style.display = "block";
+      const b = document.getElementById("authStatus");
+      b.textContent = role; b.className = "badge ok";
+      const creds = loadCreds();
+      document.getElementById("setAdminCode").value = creds.code;
+      document.getElementById("setAdminPass").value = creds.pass;
+      if (!document.getElementById("filterMonth").value) {
+        document.getElementById("filterMonth").value = currentMonthKey();
+      }
+      renderAll();
+    }
+
+    function stopEmpCamera() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+      document.getElementById("empVideo").style.display = "none";
+    }
+
+    function switchHomeTab(tab) {
+      ["homeTabAdmin", "homeTabEmp", "homeTabQr"].forEach((id) => document.getElementById(id).classList.remove("active"));
+      document.getElementById("adminLoginForm").style.display = "none";
+      document.getElementById("empLoginForm").style.display = "none";
+      document.getElementById("qrUnlockForm").style.display = "none";
+      document.getElementById("homeAlert").style.display = "none";
+
+      if (tab === "admin") {
+        document.getElementById("homeTabAdmin").classList.add("active");
+        document.getElementById("adminLoginForm").style.display = "block";
+      } else if (tab === "emp") {
+        document.getElementById("homeTabEmp").classList.add("active");
+        document.getElementById("empLoginForm").style.display = "block";
       } else {
+        document.getElementById("homeTabQr").classList.add("active");
+        if (isQrUnlockedToday()) { openQrDisplay(); return; }
+        document.getElementById("qrUnlockForm").style.display = "block";
+      }
+    }
+
+    document.getElementById("filterMonth").addEventListener("change", renderAll);
+    document.getElementById("filterEmp").addEventListener("change", renderAll);
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      document.getElementById("filterMonth").value = "";
+      document.getElementById("filterEmp").value = "";
+      renderAll();
+    });
+
+    document.getElementById("homeTabAdmin").addEventListener("click", () => switchHomeTab("admin"));
+    document.getElementById("homeTabEmp").addEventListener("click", () => switchHomeTab("emp"));
+    document.getElementById("homeTabQr").addEventListener("click", () => switchHomeTab("qr"));
+
+    document.getElementById("qrUnlockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const creds = loadCreds();
+      const pass = document.getElementById("qrAdminPassInput").value;
+      if (pass !== creds.pass) return showBox("homeAlert", "كلمة سر الأدمن غير صحيحة. غير مسموح للموظف بفتح باركود اليوم.");
+      openQrDisplay();
+    });
+
+    document.getElementById("qrBackHomeBtn").addEventListener("click", () => {
+      document.getElementById("qrDisplayCard").style.display = "none";
+      if (sessionStorage.getItem("mlw_role")) return openAdminShell(sessionStorage.getItem("mlw_role"));
+      document.getElementById("homeCard").style.display = "block";
+      switchHomeTab("admin");
+    });
+
+    document.getElementById("qrLockBtn").addEventListener("click", () => {
+      setQrUnlockedToday(false);
+      document.getElementById("qrDisplayCard").style.display = "none";
+      if (sessionStorage.getItem("mlw_role")) return openAdminShell(sessionStorage.getItem("mlw_role"));
+      document.getElementById("homeCard").style.display = "block";
+      switchHomeTab("qr");
+    });
+
+    document.getElementById("adminOpenQrBtn").addEventListener("click", openQrDisplay);
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const creds = loadCreds();
+      const code = document.getElementById("adminCodeInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value;
+      const email = document.getElementById("authEmailInput").value.trim();
+      const authPass = document.getElementById("authPassInput").value;
+      if (code !== creds.code || pass !== creds.pass) return showBox("homeAlert", "كود الأدمن أو كلمة المرور غير صحيحة.");
+      if (auth && email && authPass) { try { await signInWithEmailAndPassword(auth, email, authPass); } catch {} }
+      sessionStorage.setItem("mlw_role", "أدمن: عالم الإضاءة الحديثة");
+      openAdminShell("أدمن: عالم الإضاءة الحديثة");
+      startRealtimeListeners();
+      await syncFromCloud();
+      renderAll();
+    });
+
+    document.getElementById("empLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("empLoginCode").value.trim();
+      const pass = document.getElementById("empLoginPass").value.trim();
+      const syncResult = await syncFromCloud();
+      startRealtimeListeners();
+      const empByCode = (state.employees || []).find((x) => String(x.code ?? "").trim() === code);
+      if (!empByCode) {
+        const suffix = syncResult.ok ? "" : `\nتنبيه السحابة: ${syncResult.error}`;
+        return showBox("homeAlert", `كود الموظف (${code}) غير مسجل في النظام. تأكد من إضافته من لوحة الأدمن.${suffix}`);
+      }
+      if (String(empByCode.pass ?? "").trim() !== pass) {
+        return showBox("homeAlert", "كلمة المرور غير صحيحة لهذا الموظف.");
+      }
+      await syncDailyToken(false);
+      sessionStorage.setItem("mlw_emp_code", String(empByCode.code));
+      openEmpPortal(empByCode);
+    });
+
+    document.getElementById("empChangePassForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentEmp) return;
+      const oldPass = document.getElementById("empOldPass").value.trim();
+      const newPass = document.getElementById("empNewPass").value.trim();
+      const confirmPass = document.getElementById("empConfirmPass").value.trim();
+      if (String(currentEmp.pass ?? "").trim() !== oldPass) return showBox("empPortalAlert", "كلمة المرور الحالية غير صحيحة.");
+      if (newPass !== confirmPass) return showBox("empPortalAlert", "تأكيد كلمة المرور غير متطابق.");
+
+      const updatedEmp = { ...currentEmp, pass: newPass };
+      const idx = state.employees.findIndex((x) => String(x.code) === String(currentEmp.code));
+      if (idx >= 0) state.employees[idx] = updatedEmp;
+      currentEmp = updatedEmp;
+      saveState();
+      if (db) { try { await setDoc(doc(db, "employees", String(updatedEmp.code)), updatedEmp); setDbBadge(true); } catch {} }
+      e.target.reset();
+      showBox("empPortalAlert", "تم تغيير كلمة المرور الخاصة بك بنجاح.", true);
+    });
+
+    document.getElementById("empStartCamBtn").addEventListener("click", async () => {
+      if (typeof jsQR !== "function") {
+        return showBox("empPortalAlert", "مكتبة الكاميرا غير متاحة حالياً؛ اكتب رمز اليوم في الخانة.");
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const video = document.getElementById("empVideo");
+        video.srcObject = camStream;
+        video.style.display = "block";
+        await video.play();
         const canvas = document.createElement("canvas");
-        canvas.width = 205;
-        canvas.height = 205;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, 205, 205);
-        ctx.strokeStyle = "#061124";
-        ctx.lineWidth = 6;
-        ctx.strokeRect(8, 8, 189, 189);
-        ctx.fillStyle = "#061124";
-        ctx.font = "bold 12px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("QR LOCAL FALLBACK", 102, 92);
-        ctx.fillText(token, 102, 118);
-        box.appendChild(canvas);
-        status.textContent = "تعذر تحميل مكتبة QR؛ تم عرض بديل محلي.";
+        const loop = () => {
+          if (!camStream) return;
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const res = jsQR(img.data, img.width, img.height);
+            if (res && res.data) {
+              document.getElementById("empTokenInput").value = res.data.trim().toUpperCase();
+              showBox("empPortalAlert", `تم قراءة رمز اليوم: ${res.data.trim()}`, true);
+              stopEmpCamera();
+              return;
+            }
+          }
+          rafId = requestAnimationFrame(loop);
+        };
+        rafId = requestAnimationFrame(loop);
+      } catch (err) { showBox("empPortalAlert", `تعذر فتح الكاميرا: ${err.message}`); }
+    });
+
+    document.getElementById("empStopCamBtn").addEventListener("click", stopEmpCamera);
+
+    document.getElementById("empSubmitAttBtn").addEventListener("click", async () => {
+      if (!currentEmp) return;
+      const enteredToken = document.getElementById("empTokenInput").value.trim().toUpperCase();
+      const daily = await syncDailyToken(false);
+      const type = document.getElementById("empTypeSelect").value;
+      if (!enteredToken) return showBox("empPortalAlert", "اعمل اسكان لرمز اليوم أو اكتب الرمز الأول.");
+      if (enteredToken !== daily.token.toUpperCase()) {
+        return showBox("empPortalAlert", "رمز اليوم غير صحيح. راجع المشرف أو أعد مسح الباركود.");
       }
-    }
-
-    function copyToken() {
-      navigator.clipboard?.writeText(currentToken);
-      document.getElementById("statusBar").textContent = "تم نسخ الرمز: " + currentToken;
-    }
-
-    function regenToken() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
+      const alreadyCheckedIn = state.attendance.some(
+        (a) => String(a.code) === String(currentEmp.code) && a.dayKey === daily.day && a.type === type
+      );
+      if (alreadyCheckedIn) {
+        return showBox("empPortalAlert", `تم تسجيل ${type} مسبقاً لهذا اليوم (${daily.day}).`);
       }
-      currentToken = `MLW-${DAY_KEY}-${code}`;
-      drawQR(currentToken);
-    }
+      const record = {
+        id: `att-${Date.now()}-${currentEmp.code}`,
+        time: new Date().toLocaleString("ar-EG"),
+        isoDate: todayKey(),
+        monthKey: currentMonthKey(),
+        dayKey: daily.day,
+        token: daily.token,
+        code: currentEmp.code,
+        name: currentEmp.name,
+        type,
+        note: "بوابة الموظف - اسكان يومي"
+      };
+      state.attendance.push(record);
+      saveState();
+      if (db) { try { await setDoc(doc(db, "attendance", record.id), record); setDbBadge(true); } catch {} }
+      document.getElementById("empTokenInput").value = "";
+      showBox("empPortalAlert", `تم تسجيل ${record.type} ليوم ${daily.day}.`, true);
+    });
 
-    function sendWhatsApp() {
-      const text = encodeURIComponent(`باركود اليوم (${DAY_LABEL}): ${currentToken}`);
-      window.open(`https://wa.me/?text=${text}`, "_blank");
-    }
+    document.getElementById("empLogoutBtn").addEventListener("click", () => {
+      stopEmpCamera();
+      sessionStorage.removeItem("mlw_emp_code");
+      location.reload();
+    });
 
-    function toggleEmpBox() {
-      const panel = document.getElementById("empPanel");
-      panel.style.display = panel.style.display === "none" ? "block" : "none";
-    }
+    window.editEmployee = (code) => {
+      const emp = state.employees.find((x) => String(x.code) === String(code));
+      if (!emp) return;
+      document.getElementById("empCode").value = emp.code;
+      document.getElementById("empName").value = emp.name;
+      document.getElementById("empPhone").value = emp.phone || "";
+      document.getElementById("empRole").value = emp.role || "";
+      document.getElementById("empPass").value = emp.pass || "1234";
+      document.getElementById("empSalary").value = emp.salary || 0;
+      document.getElementById("empBonus").value = emp.bonus || 0;
+      document.getElementById("empAdvance").value = emp.advance || 0;
+      document.getElementById("empForm").scrollIntoView({ behavior: "smooth" });
+    };
 
-    function saveEmployeeLocal() {
+    window.removeEmployee = async (code) => {
+      state.employees = state.employees.filter((e) => String(e.code) !== String(code));
+      saveState(); renderAll();
+      if (db) { try { await deleteDoc(doc(db, "employees", String(code))); setDbBadge(true); } catch {} }
+    };
+
+    document.getElementById("copyTokenBtn").addEventListener("click", async () => {
+      const { token } = await syncDailyToken(false);
+      try { await navigator.clipboard.writeText(token); } catch {}
+      showBox("qrAlert", `تم نسخ رمز اليوم: ${token}`, true);
+    });
+
+    document.getElementById("rotateTokenBtn").addEventListener("click", async () => {
+      const next = await syncDailyToken(true);
+      await renderQrDisplay(false);
+      showBox("qrAlert", `تم تجديد رمز اليوم: ${next.token}`, true);
+    });
+
+    document.querySelectorAll("[data-section]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-section]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["employeesSec", "transactionsSec", "attendanceSec", "settingsSec"].forEach((id) => {
+          document.getElementById(id).style.display = id === btn.dataset.section ? "block" : "none";
+        });
+      });
+    });
+
+    document.getElementById("empForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const code = document.getElementById("empCode").value.trim();
-      const name = document.getElementById("empName").value.trim();
-      const role = document.getElementById("empRole").value.trim();
-      const active = document.getElementById("empActive").value === "true";
-      const empStatus = document.getElementById("empStatus");
-
-      if (!code || !name) {
-        empStatus.textContent = "اكتب كود الموظف والاسم أولًا.";
-        return;
+      const existing = state.employees.find((x) => String(x.code) === code);
+      const emp = {
+        code,
+        name: document.getElementById("empName").value.trim(),
+        phone: document.getElementById("empPhone").value.trim(),
+        role: document.getElementById("empRole").value.trim(),
+        pass: document.getElementById("empPass").value.trim(),
+        salary: Number(document.getElementById("empSalary").value || 0),
+        bonus: Number(document.getElementById("empBonus").value || 0),
+        advance: Number(document.getElementById("empAdvance").value || 0)
+      };
+      if (existing) {
+        const idx = state.employees.findIndex((x) => String(x.code) === code);
+        state.employees[idx] = emp;
+      } else {
+        state.employees.push(emp);
       }
-      empStatus.textContent = `تم تجهيز تعديل ${name} (${code}) - الحالة: ${active ? "نشط" : "متوقف"}.`;
-    }
+      saveState(); renderAll();
+      if (db) { try { await setDoc(doc(db, "employees", emp.code), emp); setDbBadge(true); } catch {} }
+      showBox("appAlert", "تم حفظ الموظف.", true);
+    });
 
-    drawQR(currentToken);
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("txEmpSelect").value;
+      const emp = state.employees.find((x) => String(x.code) === String(code));
+      if (!emp) return;
+      const type = document.getElementById("txType").value;
+      const amount = Number(document.getElementById("txAmount").value || 0);
+      const note = document.getElementById("txNote").value.trim();
+      if (type === "سلفة") emp.advance = Number(emp.advance || 0) + amount;
+      else emp.bonus = Number(emp.bonus || 0) + amount;
+      const tx = {
+        id: `tx-${Date.now()}-${emp.code}`,
+        time: new Date().toLocaleString("ar-EG"),
+        isoDate: todayKey(),
+        monthKey: currentMonthKey(),
+        code: emp.code,
+        type,
+        amount,
+        note
+      };
+      state.transactions.push(tx);
+      saveState(); renderAll();
+      if (db) {
+        try {
+          await setDoc(doc(db, "employees", emp.code), emp);
+          await setDoc(doc(db, "transactions", tx.id), tx);
+          setDbBadge(true);
+        } catch {}
+      }
+      showBox("appAlert", `تم ترحيل ${type} بقيمة ${amount}.`, true);
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      localStorage.setItem(AUTH_KEY, JSON.stringify({
+        code: document.getElementById("setAdminCode").value.trim() || "1234",
+        pass: document.getElementById("setAdminPass").value.trim() || "123456"
+      }));
+      showBox("appAlert", "تم حفظ الإعدادات.", true);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "mlw-lighting-backup.json"; a.click();
+    });
+
+    document.getElementById("syncBtn").addEventListener("click", async () => {
+      const res = await syncFromCloud(); renderAll();
+      showBox("appAlert", res.ok ? "تمت المزامنة مع Firestore." : `العمل مستمر محلياً (${res.error}).`, res.ok);
+    });
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem("mlw_role"); location.reload(); });
+    document.getElementById("clearAllBtn").addEventListener("click", async () => {
+      localStorage.clear(); sessionStorage.clear();
+      if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); }
+      state = { employees: [], attendance: [], transactions: [] };
+      await renderQrDisplay(false);
+      showBox("homeAlert", "تم تصفير الكاش.", true);
+    });
+
+    startRealtimeListeners();
+    await syncFromCloud();
+    await renderQrDisplay(false);
+
+    const savedEmp = sessionStorage.getItem("mlw_emp_code");
+    if (savedEmp) {
+      const emp = (state.employees || []).find((x) => String(x.code) === String(savedEmp));
+      if (emp) openEmpPortal(emp);
+    } else if (sessionStorage.getItem("mlw_role")) {
+      openAdminShell(sessionStorage.getItem("mlw_role"));
+    } else {
+      document.getElementById("homeCard").style.display = "block";
+    }
   </script>
 </body>
 </html>
