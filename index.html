@@ -37,14 +37,15 @@
       border-radius: 8px; font-size: 14px; background: #fff;
     }
     .btn {
-      border: none; border-radius: 8px; padding: 9px 14px;
-      cursor: pointer; font-weight: bold; font-size: 13px;
+      border: none; border-radius: 8px; padding: 8px 12px;
+      cursor: pointer; font-weight: bold; font-size: 12.5px; text-decoration: none; display: inline-block;
     }
     .btn-primary { background: #d49b1a; color: #111d2d; }
     .btn-dark { background: #111d2d; color: #fff; }
     .btn-soft { background: #e2e8f0; color: #1e293b; }
+    .btn-green { background: #15803d; color: #fff; }
     .btn-danger { background: #fee2e2; color: #991b1b; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .alert {
       margin-top: 12px; padding: 11px 14px; border-radius: 8px;
       background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
@@ -54,14 +55,14 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; }
     th { background: #f8fafc; }
-    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 12px; margin-top: 12px; }
     .qr-card {
       border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px;
       text-align: center; background: #f8fafc;
     }
-    .qr-card img { width: 152px; height: 152px; display: block; margin: 8px auto; }
+    .qr-card img { width: 156px; height: 156px; display: block; margin: 8px auto; }
     video { width: 100%; max-width: 420px; border-radius: 10px; background: #0f172a; display: none; margin-top: 10px; }
-    #appShell { display: none; }
+    #appShell, #empPortal { display: none; }
     @media print {
       header, .tabs, .no-print, #loginCard { display: none !important; }
       body { background: #fff; }
@@ -85,6 +86,11 @@
   <div class="container">
     <div id="loginCard" class="card">
       <h2 style="margin-top:0;">تسجيل الدخول</h2>
+      <div class="tabs">
+        <button id="tabAdminLogin" class="tab-btn active" type="button">دخول الأدمن</button>
+        <button id="tabEmpLogin" class="tab-btn" type="button">دخول الموظف (باركود اليوم + رصيدي)</button>
+      </div>
+
       <form id="adminLoginForm">
         <div class="grid">
           <div>
@@ -109,7 +115,56 @@
           <button id="clearAllBtn" class="btn btn-danger" type="button">تصفير الكاش</button>
         </div>
       </form>
+
+      <form id="empLoginForm" style="display:none;">
+        <div class="grid">
+          <div>
+            <label for="empLoginCode">رقم الحضور / الكود</label>
+            <input id="empLoginCode" type="text" placeholder="مثال: 101" required />
+          </div>
+          <div>
+            <label for="empLoginPass">كلمة المرور</label>
+            <input id="empLoginPass" type="password" placeholder="أدخل كلمة المرور" required />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">دخول الموظف وعرض باركود اليوم</button>
+        </div>
+      </form>
+
       <div id="loginAlert" class="alert"></div>
+    </div>
+
+    <div id="empPortal" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;">بوابة الموظف — باركود اليوم</h2>
+          <small id="empPortalSubtitle"></small>
+        </div>
+        <button id="empLogoutBtn" class="btn btn-danger" type="button">خروج</button>
+      </div>
+
+      <div class="qr-grid" style="grid-template-columns:minmax(240px,340px);">
+        <div class="qr-card">
+          <strong id="empPortalName"></strong>
+          <div id="empPortalDay" style="font-size:12px;color:#475569;"></div>
+          <img id="empPortalQrImg" alt="QR اليوم" />
+          <small id="empPortalPayload"></small>
+          <div class="actions" style="justify-content:center;">
+            <button id="empCopyBtn" class="btn btn-soft" type="button">نسخ كود اليوم</button>
+            <a id="empDownloadBtn" class="btn btn-dark" download="qr-today.png">تحميل QR</a>
+            <a id="empWaBtn" class="btn btn-green" target="_blank" rel="noopener">إرسال واتساب</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="empSummaryBox" class="alert ok" style="display:block;"></div>
+
+      <h4 style="margin:18px 0 6px;">سجل حضوري</h4>
+      <table>
+        <thead><tr><th>الوقت</th><th>اليوم</th><th>النوع</th><th>الملاحظة</th></tr></thead>
+        <tbody id="empPortalAttBody"></tbody>
+      </table>
     </div>
 
     <div id="appShell">
@@ -169,7 +224,7 @@
           <tbody id="attTableBody"></tbody>
         </table>
 
-        <h4 style="margin:18px 0 6px;">كروت باركود اليوم (تتغير تلقائياً كل يوم)</h4>
+        <h4 style="margin:18px 0 6px;">كروت باركود اليوم (إرسال للموظفين / طباعة)</h4>
         <div id="qrCardsGrid" class="qr-grid"></div>
       </section>
 
@@ -179,6 +234,7 @@
           <div class="grid">
             <div><label>كود الموظف</label><input id="empCode" type="text" required /></div>
             <div><label>الاسم</label><input id="empName" type="text" required /></div>
+            <div><label>رقم واتساب (اختياري)</label><input id="empPhone" type="text" placeholder="2010xxxxxxxx" /></div>
             <div><label>الوظيفة / الموقع</label><input id="empRole" type="text" placeholder="فني إضاءة / معرض" /></div>
             <div><label>كلمة المرور</label><input id="empPass" type="text" value="1234" required /></div>
             <div><label>الراتب الأساسي</label><input id="empSalary" type="number" value="0" min="0" /></div>
@@ -190,8 +246,8 @@
         <table>
           <thead>
             <tr>
-              <th>الكود</th><th>الاسم</th><th>الموقع</th><th>الراتب</th>
-              <th>المكافأة</th><th>السلفة</th><th>الصافي</th><th class="no-print">إجراء</th>
+              <th>الكود</th><th>الاسم</th><th>واتساب</th><th>الموقع</th><th>الراتب</th>
+              <th>المكافأة</th><th>السلفة</th><th>الصافي</th><th class="no-print">إرسال / حذف</th>
             </tr>
           </thead>
           <tbody id="empTableBody"></tbody>
@@ -232,7 +288,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, getDocs, setDoc, doc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, getDoc, setDoc, doc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD3g66jO_A0eStvwfZQfhlikF4bYWahKA4",
@@ -243,8 +299,8 @@
       appId: "1:117490939623:web:ded6edc3466a63965f9442"
     };
 
-    const STORE_KEY = "mlw_lighting_state_v3";
-    const AUTH_KEY = "mlw_admin_creds_v3";
+    const STORE_KEY = "mlw_lighting_state_v4";
+    const AUTH_KEY = "mlw_admin_creds_v4";
     const defaultCreds = { code: "1234", pass: "123456" };
 
     let auth, db, cloudReady = false, camStream = null, scanTimer = null;
@@ -266,9 +322,19 @@
       return `MLW|${dayKey}|${String(code).trim()}`;
     }
 
-    function qrUrlForCode(code) {
-      const payload = encodeURIComponent(qrPayloadForCode(code, todayKey()));
-      return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${payload}`;
+    function qrUrlForCode(code, dayKey = todayKey()) {
+      return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrPayloadForCode(code, dayKey))}`;
+    }
+
+    function whatsappUrlForEmp(emp) {
+      const day = todayKey();
+      const payload = qrPayloadForCode(emp.code, day);
+      const qrImg = qrUrlForCode(emp.code, day);
+      const text = `عالم الإضاءة الحديثة\nباركود الحضور اليوم (${day}) للموظف ${emp.name} (${emp.code}):\n${payload}\nرابط QR:\n${qrImg}\nرابط النظام:\n${location.href}`;
+      const cleanPhone = String(emp.phone || "").replace(/\D/g, "");
+      return cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
     }
 
     document.getElementById("dayBadge").textContent = `اليوم: ${todayKey()}`;
@@ -330,11 +396,14 @@
         const net = salary + bonus - advance;
         sumSalary += salary; sumBonus += bonus; sumAdvance += advance;
         return `<tr>
-          <td>${e.code}</td><td>${e.name}</td><td>${e.role || "-"}</td>
+          <td>${e.code}</td><td>${e.name}</td><td>${e.phone || "-"}</td><td>${e.role || "-"}</td>
           <td>${salary}</td><td>${bonus}</td><td>${advance}</td><td><strong>${net}</strong></td>
-          <td class="no-print"><button class="btn btn-danger" onclick="window.removeEmployee('${e.code}')">حذف</button></td>
+          <td class="no-print">
+            <a class="btn btn-green" target="_blank" rel="noopener" href="${whatsappUrlForEmp(e)}">إرسال QR</a>
+            <button class="btn btn-danger" onclick="window.removeEmployee('${e.code}')">حذف</button>
+          </td>
         </tr>`;
-      }).join("") || `<tr><td colspan="8">لا يوجد موظفون بعد</td></tr>`;
+      }).join("") || `<tr><td colspan="9">لا يوجد موظفون بعد</td></tr>`;
 
       document.getElementById("statCount").textContent = state.employees.length;
       document.getElementById("statSalary").textContent = sumSalary;
@@ -348,18 +417,69 @@
         `<tr><td>${a.time}</td><td>${a.dayKey || "-"}</td><td>${a.code}</td><td>${a.name || "-"}</td><td>${a.type}</td><td>${a.note || "-"}</td></tr>`
       ).join("") || `<tr><td colspan="6">لا توجد سجلات حضور</td></tr>`;
 
-      document.getElementById("qrCardsGrid").innerHTML = state.employees.map((e) => `
-        <div class="qr-card">
-          <strong>${e.name}</strong>
-          <div style="font-size:12px;color:#475569;">كود: ${e.code} | ${day}</div>
-          <img src="${qrUrlForCode(e.code)}" alt="QR ${e.code}" />
-          <small>${qrPayloadForCode(e.code, day)}</small>
-        </div>
-      `).join("") || `<p>أضف موظفين من تبويب (الموظفون والرواتب) لتوليد باركود اليوم لكل واحد.</p>`;
+      document.getElementById("qrCardsGrid").innerHTML = state.employees.map((e) => {
+        const qrImg = qrUrlForCode(e.code, day);
+        const payload = qrPayloadForCode(e.code, day);
+        return `
+          <div class="qr-card">
+            <strong>${e.name}</strong>
+            <div style="font-size:12px;color:#475569;">كود: ${e.code} | ${day}</div>
+            <img src="${qrImg}" alt="QR ${e.code}" />
+            <small>${payload}</small>
+            <div class="actions" style="justify-content:center;">
+              <button class="btn btn-soft" onclick="window.copyQrPayload('${payload}')">نسخ</button>
+              <a class="btn btn-green" target="_blank" rel="noopener" href="${whatsappUrlForEmp(e)}">واتساب</a>
+              <a class="btn btn-dark" href="${qrImg}" download="qr-${e.code}-${day}.png">تحميل</a>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p>أضف موظفين من تبويب (الموظفون والرواتب) لتوليد باركود اليوم لكل واحد.</p>`;
 
       document.getElementById("txTableBody").innerHTML = state.transactions.slice().reverse().map((t) =>
         `<tr><td>${t.time}</td><td>${t.code}</td><td>${t.type}</td><td>${t.amount}</td><td>${t.note || "-"}</td></tr>`
       ).join("") || `<tr><td colspan="5">لا توجد سلف أو مكافآت</td></tr>`;
+    }
+
+    window.copyQrPayload = async (payload) => {
+      try { await navigator.clipboard.writeText(payload); } catch {}
+      showBox("appAlert", `تم نسخ باركود اليوم: ${payload}`, true);
+    };
+
+    function openEmployeePortal(emp) {
+      const day = todayKey();
+      const payload = qrPayloadForCode(emp.code, day);
+      const qrImg = qrUrlForCode(emp.code, day);
+      const salary = Number(emp.salary || 0), bonus = Number(emp.bonus || 0), advance = Number(emp.advance || 0);
+      const net = salary + bonus - advance;
+
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("empPortal").style.display = "block";
+
+      const badge = document.getElementById("authStatus");
+      badge.textContent = `موظف: ${emp.name}`;
+      badge.className = "badge ok";
+
+      document.getElementById("empPortalSubtitle").textContent = `الكود: ${emp.code} — الموقع: ${emp.role || "غير محدد"}`;
+      document.getElementById("empPortalName").textContent = emp.name;
+      document.getElementById("empPortalDay").textContent = `باركود اليوم: ${day}`;
+      document.getElementById("empPortalQrImg").src = qrImg;
+      document.getElementById("empPortalPayload").textContent = payload;
+      document.getElementById("empDownloadBtn").href = qrImg;
+      document.getElementById("empDownloadBtn").download = `qr-${emp.code}-${day}.png`;
+      document.getElementById("empWaBtn").href = whatsappUrlForEmp(emp);
+      document.getElementById("empCopyBtn").onclick = async () => {
+        try { await navigator.clipboard.writeText(payload); } catch {}
+        alert(`تم نسخ كود اليوم:\n${payload}`);
+      };
+
+      document.getElementById("empSummaryBox").textContent =
+        `الراتب الأساسي: ${salary} | المكافأة: ${bonus} | السلفة: ${advance} | الصافي: ${net}`;
+
+      const myAtt = state.attendance.filter((a) => String(a.code).trim() === String(emp.code).trim()).slice().reverse();
+      document.getElementById("empPortalAttBody").innerHTML = myAtt.map((a) =>
+        `<tr><td>${a.time}</td><td>${a.dayKey || "-"}</td><td>${a.type}</td><td>${a.note || "-"}</td></tr>`
+      ).join("") || `<tr><td colspan="4">لا توجد سجلات حضور بعد</td></tr>`;
     }
 
     async function recordAttendanceByRaw(rawValue) {
@@ -372,12 +492,8 @@
         const prefix = parts[0];
         const qrDate = parts[1];
         code = (parts[2] || "").trim();
-        if (prefix !== "MLW" || !code) {
-          return showBox("appAlert", "صيغة الباركود غير صحيحة.");
-        }
-        if (qrDate !== today) {
-          return showBox("appAlert", `الباركود ده خاص بتاريخ (${qrDate}) ومش صالح لليوم (${today}).`);
-        }
+        if (prefix !== "MLW" || !code) return showBox("appAlert", "صيغة الباركود غير صحيحة.");
+        if (qrDate !== today) return showBox("appAlert", `الباركود ده خاص بتاريخ (${qrDate}) ومش صالح لليوم (${today}).`);
       } else {
         code = raw.replace(/^MLW-/i, "").trim();
       }
@@ -409,6 +525,7 @@
 
     function openShell(role) {
       document.getElementById("loginCard").style.display = "none";
+      document.getElementById("empPortal").style.display = "none";
       document.getElementById("appShell").style.display = "block";
       const b = document.getElementById("authStatus");
       b.textContent = role; b.className = "badge ok";
@@ -418,6 +535,22 @@
       renderAll();
       syncFromCloud().then(renderAll);
     }
+
+    document.getElementById("tabAdminLogin").addEventListener("click", () => {
+      document.getElementById("tabAdminLogin").classList.add("active");
+      document.getElementById("tabEmpLogin").classList.remove("active");
+      document.getElementById("adminLoginForm").style.display = "block";
+      document.getElementById("empLoginForm").style.display = "none";
+      document.getElementById("loginAlert").style.display = "none";
+    });
+
+    document.getElementById("tabEmpLogin").addEventListener("click", () => {
+      document.getElementById("tabEmpLogin").classList.add("active");
+      document.getElementById("tabAdminLogin").classList.remove("active");
+      document.getElementById("empLoginForm").style.display = "block";
+      document.getElementById("adminLoginForm").style.display = "none";
+      document.getElementById("loginAlert").style.display = "none";
+    });
 
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -430,6 +563,24 @@
       if (auth && email && authPass) { try { await signInWithEmailAndPassword(auth, email, authPass); } catch {} }
       sessionStorage.setItem("mlw_role", "أدمن: عالم الإضاءة الحديثة");
       openShell("أدمن: عالم الإضاءة الحديثة");
+    });
+
+    document.getElementById("empLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("empLoginCode").value.trim();
+      const pass = document.getElementById("empLoginPass").value.trim();
+      await syncFromCloud();
+      let emp = state.employees.find((x) => String(x.code).trim() === code);
+      if (!emp && db) {
+        try {
+          const snap = await getDoc(doc(db, "employees", code));
+          if (snap.exists()) emp = { id: snap.id, ...snap.data() };
+        } catch {}
+      }
+      if (!emp) return showBox("loginAlert", "الكود غير موجود. تأكد من إضافته من لوحة الأدمن أو مزامنة Firestore.");
+      if (String(emp.pass ?? "").trim() !== pass) return showBox("loginAlert", "كلمة مرور الموظف غير صحيحة.");
+      sessionStorage.setItem("mlw_emp_code", String(emp.code));
+      openEmployeePortal(emp);
     });
 
     document.querySelectorAll("[data-section]").forEach((btn) => {
@@ -477,6 +628,7 @@
       const emp = {
         code: document.getElementById("empCode").value.trim(),
         name: document.getElementById("empName").value.trim(),
+        phone: document.getElementById("empPhone").value.trim(),
         role: document.getElementById("empRole").value.trim(),
         pass: document.getElementById("empPass").value.trim(),
         salary: Number(document.getElementById("empSalary").value || 0),
@@ -487,7 +639,7 @@
       if (idx >= 0) state.employees[idx] = emp; else state.employees.push(emp);
       saveState(); renderAll();
       if (db && cloudReady) { try { await setDoc(doc(db, "employees", emp.code), emp); } catch {} }
-      showBox("appAlert", "تم حفظ الموظف وتوليد باركود اليوم.", true);
+      showBox("appAlert", "تم حفظ الموظف وتجهيز باركود اليوم وإرساله.", true);
     });
 
     document.getElementById("txForm").addEventListener("submit", async (e) => {
@@ -527,6 +679,7 @@
     });
     document.getElementById("printBtn").addEventListener("click", () => window.print());
     document.getElementById("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem("mlw_role"); location.reload(); });
+    document.getElementById("empLogoutBtn").addEventListener("click", () => { sessionStorage.removeItem("mlw_emp_code"); location.reload(); });
     document.getElementById("clearAllBtn").addEventListener("click", async () => {
       localStorage.clear(); sessionStorage.clear();
       if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); }
@@ -534,7 +687,14 @@
       showBox("loginAlert", "تم تصفير الكاش.", true);
     });
 
-    if (sessionStorage.getItem("mlw_role")) openShell(sessionStorage.getItem("mlw_role"));
+    syncFromCloud().then(() => {
+      const savedEmpCode = sessionStorage.getItem("mlw_emp_code");
+      if (savedEmpCode) {
+        const emp = state.employees.find((x) => String(x.code) === String(savedEmpCode));
+        if (emp) return openEmployeePortal(emp);
+      }
+      if (sessionStorage.getItem("mlw_role")) openShell(sessionStorage.getItem("mlw_role"));
+    });
   </script>
 </body>
 </html>
