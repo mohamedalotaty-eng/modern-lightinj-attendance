@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عالم الإضاءة الحديثة — الحضور بالباركود والرواتب</title>
+  <title>عالم الإضاءة الحديثة — الحضور بالباركود اليومي والرواتب</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body { margin: 0; background: #eef2f6; color: #16202c; }
@@ -54,12 +54,12 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; }
     th { background: #f8fafc; }
-    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
     .qr-card {
       border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px;
       text-align: center; background: #f8fafc;
     }
-    .qr-card img { width: 148px; height: 148px; display: block; margin: 8px auto; }
+    .qr-card img { width: 152px; height: 152px; display: block; margin: 8px auto; }
     video { width: 100%; max-width: 420px; border-radius: 10px; background: #0f172a; display: none; margin-top: 10px; }
     #appShell { display: none; }
     @media print {
@@ -73,9 +73,10 @@
   <header>
     <div>
       <strong>عالم الإضاءة الحديثة</strong>
-      <div style="font-size:12px;opacity:.85;">الحضور بالباركود والسلف والرواتب — طنطا / محلة مرحوم</div>
+      <div style="font-size:12px;opacity:.85;">الحضور بالباركود اليومي والسلف والرواتب — طنطا / محلة مرحوم</div>
     </div>
     <div class="badges">
+      <span id="dayBadge" class="badge">اليوم: --</span>
       <span id="authStatus" class="badge warn">غير مسجل</span>
       <span id="dbStatus" class="badge warn">وضع محلي احتياطي</span>
     </div>
@@ -115,7 +116,7 @@
       <div class="card no-print">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div class="tabs" style="margin:0;">
-            <button class="tab-btn active" data-section="qrAttSec" type="button">باركود الحضور</button>
+            <button class="tab-btn active" data-section="qrAttSec" type="button">باركود الحضور اليومي</button>
             <button class="tab-btn" data-section="employeesSec" type="button">الموظفون والرواتب</button>
             <button class="tab-btn" data-section="transactionsSec" type="button">السلف والمكافآت</button>
             <button class="tab-btn" data-section="settingsSec" type="button">الإعدادات</button>
@@ -137,7 +138,7 @@
       </div>
 
       <section id="qrAttSec" class="card">
-        <h3 style="margin-top:0;">تسجيل الحضور والانصراف بالباركود</h3>
+        <h3 style="margin-top:0;">تسجيل الحضور والانصراف بالباركود اليومي</h3>
         <div class="grid no-print">
           <div>
             <label for="scanType">نوع الحركة</label>
@@ -147,7 +148,7 @@
             </select>
           </div>
           <div>
-            <label for="qrInput">قراءة الباركود / كود الموظف (مثال: MLW-101 أو 101)</label>
+            <label for="qrInput">قراءة الباركود اليومي أو كود الموظف (مثال: MLW|2027-01-01|101 أو 101)</label>
             <input id="qrInput" type="text" placeholder="امسح الباركود أو اكتب الكود واضغط Enter" />
           </div>
           <div>
@@ -164,11 +165,11 @@
 
         <h4 style="margin:18px 0 6px;">سجل الحضور والانصراف</h4>
         <table>
-          <thead><tr><th>الوقت</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>الملاحظة</th></tr></thead>
+          <thead><tr><th>الوقت</th><th>اليوم</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>الملاحظة</th></tr></thead>
           <tbody id="attTableBody"></tbody>
         </table>
 
-        <h4 style="margin:18px 0 6px;">كروت باركود الموظفين (جاهزة للطباعة)</h4>
+        <h4 style="margin:18px 0 6px;">كروت باركود اليوم (تتغير تلقائياً كل يوم)</h4>
         <div id="qrCardsGrid" class="qr-grid"></div>
       </section>
 
@@ -242,8 +243,8 @@
       appId: "1:117490939623:web:ded6edc3466a63965f9442"
     };
 
-    const STORE_KEY = "mlw_lighting_state_v2";
-    const AUTH_KEY = "mlw_admin_creds_v2";
+    const STORE_KEY = "mlw_lighting_state_v3";
+    const AUTH_KEY = "mlw_admin_creds_v3";
     const defaultCreds = { code: "1234", pass: "123456" };
 
     let auth, db, cloudReady = false, camStream = null, scanTimer = null;
@@ -252,6 +253,25 @@
       auth = getAuth(app);
       db = getFirestore(app);
     } catch { db = null; }
+
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function qrPayloadForCode(code, dayKey = todayKey()) {
+      return `MLW|${dayKey}|${String(code).trim()}`;
+    }
+
+    function qrUrlForCode(code) {
+      const payload = encodeURIComponent(qrPayloadForCode(code, todayKey()));
+      return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${payload}`;
+    }
+
+    document.getElementById("dayBadge").textContent = `اليوم: ${todayKey()}`;
 
     function loadCreds() {
       try { return { ...defaultCreds, ...JSON.parse(localStorage.getItem(AUTH_KEY) || "{}") }; }
@@ -300,12 +320,10 @@
       } catch { setDbBadge(false); }
     }
 
-    function qrUrlForCode(code) {
-      const payload = encodeURIComponent(`MLW-${code}`);
-      return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${payload}`;
-    }
-
     function renderAll() {
+      const day = todayKey();
+      document.getElementById("dayBadge").textContent = `اليوم: ${day}`;
+
       let sumSalary = 0, sumBonus = 0, sumAdvance = 0;
       document.getElementById("empTableBody").innerHTML = state.employees.map((e) => {
         const salary = Number(e.salary || 0), bonus = Number(e.bonus || 0), advance = Number(e.advance || 0);
@@ -327,17 +345,17 @@
         .map((e) => `<option value="${e.code}">${e.code} — ${e.name}</option>`).join("") || `<option value="">لا يوجد موظفون</option>`;
 
       document.getElementById("attTableBody").innerHTML = state.attendance.slice().reverse().map((a) =>
-        `<tr><td>${a.time}</td><td>${a.code}</td><td>${a.name || "-"}</td><td>${a.type}</td><td>${a.note || "-"}</td></tr>`
-      ).join("") || `<tr><td colspan="5">لا توجد سجلات حضور</td></tr>`;
+        `<tr><td>${a.time}</td><td>${a.dayKey || "-"}</td><td>${a.code}</td><td>${a.name || "-"}</td><td>${a.type}</td><td>${a.note || "-"}</td></tr>`
+      ).join("") || `<tr><td colspan="6">لا توجد سجلات حضور</td></tr>`;
 
       document.getElementById("qrCardsGrid").innerHTML = state.employees.map((e) => `
         <div class="qr-card">
           <strong>${e.name}</strong>
-          <div style="font-size:12px;color:#475569;">كود: ${e.code}</div>
+          <div style="font-size:12px;color:#475569;">كود: ${e.code} | ${day}</div>
           <img src="${qrUrlForCode(e.code)}" alt="QR ${e.code}" />
-          <small>MLW-${e.code}</small>
+          <small>${qrPayloadForCode(e.code, day)}</small>
         </div>
-      `).join("") || `<p>أضف موظفين من تبويب (الموظفون والرواتب) لتوليد باركود لكل واحد.</p>`;
+      `).join("") || `<p>أضف موظفين من تبويب (الموظفون والرواتب) لتوليد باركود اليوم لكل واحد.</p>`;
 
       document.getElementById("txTableBody").innerHTML = state.transactions.slice().reverse().map((t) =>
         `<tr><td>${t.time}</td><td>${t.code}</td><td>${t.type}</td><td>${t.amount}</td><td>${t.note || "-"}</td></tr>`
@@ -345,21 +363,41 @@
     }
 
     async function recordAttendanceByRaw(rawValue) {
-      const clean = String(rawValue || "").trim().replace(/^MLW-/i, "");
-      const emp = state.employees.find((e) => String(e.code).trim() === clean);
-      if (!emp) return showBox("appAlert", `الكود (${rawValue}) غير مسجل ضمن الموظفين.`);
+      const raw = String(rawValue || "").trim();
+      const today = todayKey();
+      let code = "";
+
+      if (raw.includes("|")) {
+        const parts = raw.split("|");
+        const prefix = parts[0];
+        const qrDate = parts[1];
+        code = (parts[2] || "").trim();
+        if (prefix !== "MLW" || !code) {
+          return showBox("appAlert", "صيغة الباركود غير صحيحة.");
+        }
+        if (qrDate !== today) {
+          return showBox("appAlert", `الباركود ده خاص بتاريخ (${qrDate}) ومش صالح لليوم (${today}).`);
+        }
+      } else {
+        code = raw.replace(/^MLW-/i, "").trim();
+      }
+
+      const emp = state.employees.find((e) => String(e.code).trim() === code);
+      if (!emp) return showBox("appAlert", `الكود (${code}) غير مسجل ضمن الموظفين.`);
+
       const record = {
         time: new Date().toLocaleString("ar-EG"),
+        dayKey: today,
         code: emp.code,
         name: emp.name,
         type: document.getElementById("scanType").value,
-        note: document.getElementById("scanNote").value.trim() || "باركود"
+        note: document.getElementById("scanNote").value.trim() || "باركود يومي"
       };
       state.attendance.push(record);
       saveState();
       renderAll();
       if (db && cloudReady) { try { await addDoc(collection(db, "attendance"), record); } catch {} }
-      showBox("appAlert", `تم تسجيل ${record.type} للموظف ${emp.name} (${emp.code}).`, true);
+      showBox("appAlert", `تم تسجيل ${record.type} للموظف ${emp.name} (${emp.code}) ليوم ${today}.`, true);
       document.getElementById("qrInput").value = "";
     }
 
@@ -449,7 +487,7 @@
       if (idx >= 0) state.employees[idx] = emp; else state.employees.push(emp);
       saveState(); renderAll();
       if (db && cloudReady) { try { await setDoc(doc(db, "employees", emp.code), emp); } catch {} }
-      showBox("appAlert", "تم حفظ الموظف وتوليد باركوده.", true);
+      showBox("appAlert", "تم حفظ الموظف وتوليد باركود اليوم.", true);
     });
 
     document.getElementById("txForm").addEventListener("submit", async (e) => {
