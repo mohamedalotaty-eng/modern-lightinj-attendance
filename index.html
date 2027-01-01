@@ -3,159 +3,236 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عالم الإضاءة الحديثة — الحضور والانصراف والسلف والرواتب</title>
+  <title>عالم الإضاءة الحديثة — نظام الحضور والسلف والرواتب</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: #f3f5f8; color: #1b2430; }
+    body { margin: 0; background: #eef2f6; color: #16202c; }
     header {
-      background: #142235; color: #fff; padding: 14px 20px;
+      background: #111d2d; color: #fff; padding: 14px 20px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
     .badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; background: #293b52; }
-    .badge.ok { background: #197a46; }
-    .badge.warn { background: #9c2b2e; }
-    .container { max-width: 920px; margin: 24px auto; padding: 0 14px; }
+    .badge { padding: 5px 11px; border-radius: 999px; font-size: 12px; background: #2b3d54; }
+    .badge.ok { background: #167c49; }
+    .badge.warn { background: #a32b2f; }
+    .container { max-width: 1180px; margin: 22px auto; padding: 0 14px; }
     .card {
-      background: #fff; border-radius: 12px; padding: 22px;
-      box-shadow: 0 6px 22px rgba(0,0,0,0.06); margin-bottom: 18px;
+      background: #fff; border-radius: 12px; padding: 20px;
+      box-shadow: 0 6px 22px rgba(17, 29, 45, 0.07); margin-bottom: 16px;
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
-      border: 1px solid #cbd5e1; background: #eef2f7; color: #1b2430;
+      border: 1px solid #cbd5e1; background: #f1f5f9; color: #16202c;
       padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: bold;
     }
-    .tab-btn.active { background: #142235; color: #fff; border-color: #142235; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    label { display: block; font-size: 13px; margin-bottom: 6px; color: #334155; font-weight: bold; }
-    input {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+    .tab-btn.active { background: #111d2d; color: #fff; border-color: #111d2d; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
+    .stat small { color: #475569; display: block; margin-bottom: 4px; }
+    .stat strong { font-size: 19px; color: #111d2d; }
+    label { display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
       border-radius: 8px; font-size: 14px; background: #fff;
     }
-    .row-inline { display: flex; gap: 8px; align-items: center; }
     .btn {
-      border: none; border-radius: 8px; padding: 10px 16px;
-      cursor: pointer; font-weight: bold; font-size: 14px;
+      border: none; border-radius: 8px; padding: 9px 14px;
+      cursor: pointer; font-weight: bold; font-size: 13px;
     }
-    .btn-primary { background: #d49b1a; color: #142235; }
-    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-primary { background: #d49b1a; color: #111d2d; }
+    .btn-dark { background: #111d2d; color: #fff; }
+    .btn-soft { background: #e2e8f0; color: #1e293b; }
     .btn-danger { background: #fee2e2; color: #991b1b; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .alert {
-      margin-top: 14px; padding: 12px 14px; border-radius: 8px;
+      margin-top: 12px; padding: 11px 14px; border-radius: 8px;
       background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
       font-size: 13px; display: none; white-space: pre-wrap;
     }
     .alert.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-    #adminPanel { display: none; }
-    .topbar-admin { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border: 1px solid #e2e8f0; padding: 9px; text-align: right; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; }
     th { background: #f8fafc; }
+    #appShell { display: none; }
+    @media print {
+      header, .tabs, .no-print, #loginCard { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div>
       <strong>عالم الإضاءة الحديثة</strong>
-      <div style="font-size:12px;opacity:.85;">نظام الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم</div>
+      <div style="font-size:12px;opacity:.85;">الحضور والانصراف والسلف والرواتب — طنطا / محلة مرحوم</div>
     </div>
     <div class="badges">
-      <span id="authBadge" class="badge warn">غير مسجل</span>
-      <span id="dbBadge" class="badge warn">غير متصل (مطلوب Auth)</span>
+      <span id="authStatus" class="badge warn">غير مسجل</span>
+      <span id="dbStatus" class="badge warn">وضع محلي احتياطي</span>
     </div>
   </header>
 
   <div class="container">
     <div id="loginCard" class="card">
       <h2 style="margin-top:0;">تسجيل الدخول</h2>
-
       <div class="tabs">
-        <button id="tabAdmin" class="tab-btn active" type="button">دخول الأدمن</button>
-        <button id="tabEmp" class="tab-btn" type="button">دخول الموظف (رقم الحضور + رصيدي)</button>
+        <button id="tabAdminLogin" class="tab-btn active" type="button">دخول الأدمن</button>
+        <button id="tabEmpLogin" class="tab-btn" type="button">دخول الموظف (كود + كلمة مرور)</button>
       </div>
 
-      <form id="adminForm">
+      <form id="adminLoginForm">
         <div class="grid">
           <div>
-            <label for="adminCode">كود الأدمن</label>
-            <input id="adminCode" type="text" value="1234" />
+            <label for="adminCodeInput">كود الأدمن</label>
+            <input id="adminCodeInput" type="text" value="1234" required />
           </div>
           <div>
-            <label for="adminEmail">بريد الأدمن في Firebase Auth</label>
-            <input id="adminEmail" type="email" value="admin@mlw-lighting.local" required />
+            <label for="adminPassInput">كلمة مرور الأدمن</label>
+            <input id="adminPassInput" type="password" value="123456" required />
           </div>
           <div>
-            <label for="adminLocalPass">كلمة مرور الأدمن</label>
-            <div class="row-inline">
-              <input id="adminLocalPass" type="password" value="123456" />
-              <button class="btn btn-secondary" type="button" data-toggle="adminLocalPass">إظهار</button>
-            </div>
+            <label for="authEmailInput">بريد Firebase Auth (اختياري)</label>
+            <input id="authEmailInput" type="email" value="admin@mlw-lighting.local" />
           </div>
           <div>
-            <label for="adminAuthPass">كلمة سر حساب Firebase Auth</label>
-            <div class="row-inline">
-              <input id="adminAuthPass" type="password" placeholder="أدخل كلمة السر" required />
-              <button class="btn btn-secondary" type="button" data-toggle="adminAuthPass">إظهار</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="actions">
-          <button id="loginBtn" class="btn btn-primary" type="submit">دخول</button>
-          <button id="clearCacheBtn" class="btn btn-danger" type="button">تصفير الكاش المحلي</button>
-        </div>
-      </form>
-
-      <form id="empForm" style="display:none;">
-        <div class="grid">
-          <div>
-            <label for="empCode">رقم الحضور / الكود</label>
-            <input id="empCode" type="text" placeholder="مثال: 100" required />
-          </div>
-          <div>
-            <label for="empPass">كلمة المرور (pass)</label>
-            <input id="empPass" type="password" placeholder="أدخل كلمة المرور" required />
+            <label for="authPassInput">كلمة سر Auth (اختياري)</label>
+            <input id="authPassInput" type="password" placeholder="لو فاضي يدخل بالكود" />
           </div>
         </div>
         <div class="actions">
-          <button class="btn btn-primary" type="submit">عرض رصيدي</button>
+          <button class="btn btn-primary" type="submit">دخول مباشر</button>
+          <button id="clearAllBtn" class="btn btn-danger" type="button">تصفير الكاش</button>
         </div>
       </form>
 
-      <div id="alertBox" class="alert"></div>
+      <form id="empLoginForm" style="display:none;">
+        <div class="grid">
+          <div>
+            <label for="empLoginCode">رقم الحضور / الكود</label>
+            <input id="empLoginCode" type="text" placeholder="مثال: 101" required />
+          </div>
+          <div>
+            <label for="empLoginPass">كلمة المرور</label>
+            <input id="empLoginPass" type="password" placeholder="أدخل كلمة المرور" required />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">عرض رصيدي وحضوري</button>
+        </div>
+      </form>
+
+      <div id="loginAlert" class="alert"></div>
     </div>
 
-    <div id="adminPanel" class="card">
-      <div class="topbar-admin">
-        <div>
-          <h2 style="margin:0;">لوحة تحكم الأدمن</h2>
-          <small id="currentAdminEmail"></small>
+    <div id="appShell">
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="tabs" style="margin:0;">
+            <button class="tab-btn active" data-section="employeesSec" type="button">الموظفون والرواتب</button>
+            <button class="tab-btn" data-section="attendanceSec" type="button">الحضور والانصراف</button>
+            <button class="tab-btn" data-section="transactionsSec" type="button">السلف والمكافآت</button>
+            <button class="tab-btn" data-section="settingsSec" type="button">إعدادات الأدمن</button>
+          </div>
+          <div class="actions" style="margin:0;">
+            <button id="syncBtn" class="btn btn-soft" type="button">مزامنة Firestore</button>
+            <button id="printBtn" class="btn btn-dark" type="button">طباعة التقرير</button>
+            <button id="logoutBtn" class="btn btn-danger" type="button">خروج</button>
+          </div>
         </div>
-        <button id="logoutBtn" class="btn btn-danger" type="button">تسجيل الخروج</button>
+        <div id="appAlert" class="alert"></div>
       </div>
 
-      <div id="empResult" style="margin-top:16px;"></div>
+      <div class="stats">
+        <div class="stat"><small>عدد الموظفين</small><strong id="statCount">0</strong></div>
+        <div class="stat"><small>إجمالي الرواتب الأساسية</small><strong id="statSalary">0</strong></div>
+        <div class="stat"><small>إجمالي السلف</small><strong id="statAdvance">0</strong></div>
+        <div class="stat"><small>صافي المستحق</small><strong id="statNet">0</strong></div>
+      </div>
+
+      <section id="employeesSec" class="card">
+        <h3 style="margin-top:0;">إضافة / تعديل موظف</h3>
+        <form id="empForm" class="no-print">
+          <div class="grid">
+            <div><label>كود الموظف</label><input id="empCode" type="text" required /></div>
+            <div><label>الاسم</label><input id="empName" type="text" required /></div>
+            <div><label>الوظيفة / الموقع</label><input id="empRole" type="text" placeholder="فني إضاءة / معرض" /></div>
+            <div><label>كلمة المرور</label><input id="empPass" type="text" value="1234" required /></div>
+            <div><label>الراتب الأساسي</label><input id="empSalary" type="number" value="0" min="0" /></div>
+            <div><label>مكافآت</label><input id="empBonus" type="number" value="0" min="0" /></div>
+            <div><label>سلف</label><input id="empAdvance" type="number" value="0" min="0" /></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">حفظ الموظف</button>
+          </div>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th>الكود</th><th>الاسم</th><th>الموقع</th><th>الراتب</th>
+              <th>المكافأة</th><th>السلفة</th><th>الصافي</th><th class="no-print">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </section>
+
+      <section id="attendanceSec" class="card" style="display:none;">
+        <h3 style="margin-top:0;">تسجيل الحضور والانصراف</h3>
+        <form id="attForm" class="no-print">
+          <div class="grid">
+            <div><label>كود الموظف</label><select id="attEmpSelect" required></select></div>
+            <div><label>النوع</label><select id="attType"><option value="حضور">حضور</option><option value="انصراف">انصراف</option></select></div>
+            <div><label>ملاحظة / موقع</label><input id="attNote" type="text" placeholder="محلة مرحوم / موقع عميل" /></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" type="submit">تسجيل الحركة</button></div>
+        </form>
+        <table>
+          <thead><tr><th>الوقت</th><th>الكود</th><th>الاسم</th><th>النوع</th><th>الملاحظة</th></tr></thead>
+          <tbody id="attTableBody"></tbody>
+        </table>
+      </section>
+
+      <section id="transactionsSec" class="card" style="display:none;">
+        <h3 style="margin-top:0;">إضافة سلفة أو مكافأة</h3>
+        <form id="txForm" class="no-print">
+          <div class="grid">
+            <div><label>كود الموظف</label><select id="txEmpSelect" required></select></div>
+            <div><label>النوع</label><select id="txType"><option value="سلفة">سلفة</option><option value="مكافأة">مكافأة</option></select></div>
+            <div><label>المبلغ</label><input id="txAmount" type="number" min="1" required /></div>
+            <div><label>ملاحظة</label><input id="txNote" type="text" /></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" type="submit">ترحيل المبلغ</button></div>
+        </form>
+        <table>
+          <thead><tr><th>التاريخ</th><th>الكود</th><th>النوع</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </section>
+
+      <section id="settingsSec" class="card" style="display:none;">
+        <h3 style="margin-top:0;">إعدادات الدخول المحلي</h3>
+        <div class="grid">
+          <div><label>كود الأدمن</label><input id="setAdminCode" type="text" /></div>
+          <div><label>كلمة مرور الأدمن</label><input id="setAdminPass" type="text" /></div>
+        </div>
+        <div class="actions">
+          <button id="saveSettingsBtn" class="btn btn-primary" type="button">حفظ الإعدادات</button>
+          <button id="exportJsonBtn" class="btn btn-soft" type="button">تصدير نسخة JSON</button>
+        </div>
+      </section>
     </div>
   </div>
 
   <script type="module">
-    import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      getDocs,
-      doc,
-      getDoc
+      getFirestore, collection, getDocs, setDoc, doc, deleteDoc, addDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const FIREBASE_CONFIG = {
+    const firebaseConfig = {
       apiKey: "AIzaSyD3g66jO_A0eStvwfZQfhlikF4bYWahKA4",
       authDomain: "mlw-lighting-attendance.firebaseapp.com",
       projectId: "mlw-lighting-attendance",
@@ -164,176 +241,298 @@
       appId: "1:117490939623:web:ded6edc3466a63965f9442"
     };
 
-    const LEGACY_KEYS = [
-      "mlw_api_key", "firebase_api_key", "mlw_firebase_config",
-      "mlw_admin_auth_email", "mlw_admin_auth_pass"
-    ];
+    const STORE_KEY = "mlw_lighting_state_v1";
+    const AUTH_KEY = "mlw_admin_creds_v1";
+    const defaultCreds = { code: "1234", pass: "123456" };
 
-    function purgeLegacyKeys() {
-      LEGACY_KEYS.forEach((k) => {
-        localStorage.removeItem(k);
-        sessionStorage.removeItem(k);
-      });
+    let app, auth, db, cloudReady = false;
+    try {
+      app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch (_) {
+      db = null;
     }
 
-    async function initFirebaseClean() {
-      purgeLegacyKeys();
-      for (const existing of getApps()) {
-        await deleteApp(existing);
+    function loadCreds() {
+      try {
+        return { ...defaultCreds, ...JSON.parse(localStorage.getItem(AUTH_KEY) || "{}") };
+      } catch {
+        return { ...defaultCreds };
       }
-      const app = initializeApp(FIREBASE_CONFIG);
-      return { app, auth: getAuth(app), db: getFirestore(app) };
     }
 
-    let { auth, db } = await initFirebaseClean();
-
-    const alertBox = document.getElementById("alertBox");
-    const authBadge = document.getElementById("authBadge");
-    const dbBadge = document.getElementById("dbBadge");
-    const loginCard = document.getElementById("loginCard");
-    const adminPanel = document.getElementById("adminPanel");
-
-    function showAlert(msg, ok = false) {
-      alertBox.textContent = msg;
-      alertBox.className = ok ? "alert ok" : "alert";
-      alertBox.style.display = "block";
+    function loadLocalState() {
+      try {
+        return {
+          employees: [],
+          attendance: [],
+          transactions: [],
+          ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}")
+        };
+      } catch {
+        return { employees: [], attendance: [], transactions: [] };
+      }
     }
 
-    document.querySelectorAll("[data-toggle]").forEach((btn) => {
+    let state = loadLocalState();
+
+    function saveLocalState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function showBox(id, msg, ok = false) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = ok ? "alert ok" : "alert";
+      el.style.display = "block";
+    }
+
+    function setDbBadge(connected) {
+      cloudReady = connected;
+      const badge = document.getElementById("dbStatus");
+      badge.textContent = connected ? "متصل بـ Firestore" : "وضع محلي احتياطي";
+      badge.className = connected ? "badge ok" : "badge warn";
+    }
+
+    async function syncFromCloud() {
+      if (!db) return setDbBadge(false);
+      try {
+        const [empSnap, attSnap, txSnap] = await Promise.all([
+          getDocs(collection(db, "employees")),
+          getDocs(collection(db, "attendance")),
+          getDocs(collection(db, "transactions"))
+        ]);
+        const employees = [];
+        empSnap.forEach((d) => employees.push({ id: d.id, ...d.data() }));
+        const attendance = [];
+        attSnap.forEach((d) => attendance.push({ id: d.id, ...d.data() }));
+        const transactions = [];
+        txSnap.forEach((d) => transactions.push({ id: d.id, ...d.data() }));
+        if (employees.length || attendance.length || transactions.length) {
+          state = { employees, attendance, transactions };
+          saveLocalState();
+        }
+        setDbBadge(true);
+      } catch {
+        setDbBadge(false);
+      }
+    }
+
+    function renderAll() {
+      const tbody = document.getElementById("empTableBody");
+      let sumSalary = 0, sumBonus = 0, sumAdvance = 0;
+      tbody.innerHTML = state.employees.map((e) => {
+        const salary = Number(e.salary || 0);
+        const bonus = Number(e.bonus || 0);
+        const advance = Number(e.advance || 0);
+        const net = salary + bonus - advance;
+        sumSalary += salary; sumBonus += bonus; sumAdvance += advance;
+        return `<tr>
+          <td>${e.code}</td><td>${e.name}</td><td>${e.role || "-"}</td>
+          <td>${salary}</td><td>${bonus}</td><td>${advance}</td><td><strong>${net}</strong></td>
+          <td class="no-print"><button class="btn btn-danger" onclick="window.removeEmployee('${e.code}')">حذف</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="8">لا يوجد موظفون بعد</td></tr>`;
+
+      document.getElementById("statCount").textContent = state.employees.length;
+      document.getElementById("statSalary").textContent = sumSalary;
+      document.getElementById("statAdvance").textContent = sumAdvance;
+      document.getElementById("statNet").textContent = sumSalary + sumBonus - sumAdvance;
+
+      const options = state.employees.map((e) => `<option value="${e.code}">${e.code} — ${e.name}</option>`).join("");
+      document.getElementById("attEmpSelect").innerHTML = options || `<option value="">لا يوجد موظفون</option>`;
+      document.getElementById("txEmpSelect").innerHTML = options || `<option value="">لا يوجد موظفون</option>`;
+
+      document.getElementById("attTableBody").innerHTML = state.attendance.slice().reverse().map((a) =>
+        `<tr><td>${a.time}</td><td>${a.code}</td><td>${a.name || "-"}</td><td>${a.type}</td><td>${a.note || "-"}</td></tr>`
+      ).join("") || `<tr><td colspan="5">لا توجد سجلات حضور</td></tr>`;
+
+      document.getElementById("txTableBody").innerHTML = state.transactions.slice().reverse().map((t) =>
+        `<tr><td>${t.time}</td><td>${t.code}</td><td>${t.type}</td><td>${t.amount}</td><td>${t.note || "-"}</td></tr>`
+      ).join("") || `<tr><td colspan="5">لا توجد سلف أو مكافآت</td></tr>`;
+    }
+
+    window.removeEmployee = async (code) => {
+      state.employees = state.employees.filter((e) => String(e.code) !== String(code));
+      saveLocalState();
+      renderAll();
+      if (db && cloudReady) {
+        try { await deleteDoc(doc(db, "employees", String(code))); } catch {}
+      }
+    };
+
+    function openShell(roleLabel) {
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      const authBadge = document.getElementById("authStatus");
+      authBadge.textContent = roleLabel;
+      authBadge.className = "badge ok";
+      const creds = loadCreds();
+      document.getElementById("setAdminCode").value = creds.code;
+      document.getElementById("setAdminPass").value = creds.pass;
+      renderAll();
+      syncFromCloud().then(renderAll);
+    }
+
+    document.getElementById("tabAdminLogin").addEventListener("click", () => {
+      document.getElementById("tabAdminLogin").classList.add("active");
+      document.getElementById("tabEmpLogin").classList.remove("active");
+      document.getElementById("adminLoginForm").style.display = "block";
+      document.getElementById("empLoginForm").style.display = "none";
+    });
+
+    document.getElementById("tabEmpLogin").addEventListener("click", () => {
+      document.getElementById("tabEmpLogin").classList.add("active");
+      document.getElementById("tabAdminLogin").classList.remove("active");
+      document.getElementById("empLoginForm").style.display = "block";
+      document.getElementById("adminLoginForm").style.display = "none";
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const creds = loadCreds();
+      const code = document.getElementById("adminCodeInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value;
+      const email = document.getElementById("authEmailInput").value.trim();
+      const authPass = document.getElementById("authPassInput").value;
+
+      if (code !== creds.code || pass !== creds.pass) {
+        return showBox("loginAlert", "كود الأدمن أو كلمة المرور غير صحيحة.");
+      }
+      if (auth && email && authPass) {
+        try { await signInWithEmailAndPassword(auth, email, authPass); } catch {}
+      }
+      sessionStorage.setItem("mlw_session_role", "أدمن: عالم الإضاءة الحديثة");
+      openShell("أدمن: عالم الإضاءة الحديثة");
+    });
+
+    document.getElementById("empLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = document.getElementById("empLoginCode").value.trim();
+      const pass = document.getElementById("empLoginPass").value.trim();
+      const emp = state.employees.find((x) => String(x.code) === code && String(x.pass) === pass);
+      if (!emp) return showBox("loginAlert", "بيانات الموظف غير صحيحة أو لم تُحفظ بعد.");
+      const net = Number(emp.salary || 0) + Number(emp.bonus || 0) - Number(emp.advance || 0);
+      showBox("loginAlert", `الاسم: ${emp.name}\nالراتب: ${emp.salary || 0}\nالمكافأة: ${emp.bonus || 0}\nالسلفة: ${emp.advance || 0}\nالصافي: ${net}`, true);
+    });
+
+    document.querySelectorAll("[data-section]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const input = document.getElementById(btn.dataset.toggle);
-        input.type = input.type === "password" ? "text" : "password";
-        btn.textContent = input.type === "password" ? "إظهار" : "إخفاء";
+        document.querySelectorAll("[data-section]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["employeesSec", "attendanceSec", "transactionsSec", "settingsSec"].forEach((id) => {
+          document.getElementById(id).style.display = id === btn.dataset.section ? "block" : "none";
+        });
       });
     });
 
-    const tabAdmin = document.getElementById("tabAdmin");
-    const tabEmp = document.getElementById("tabEmp");
-    const adminForm = document.getElementById("adminForm");
-    const empForm = document.getElementById("empForm");
-
-    tabAdmin.addEventListener("click", () => {
-      tabAdmin.classList.add("active");
-      tabEmp.classList.remove("active");
-      adminForm.style.display = "block";
-      empForm.style.display = "none";
-      alertBox.style.display = "none";
+    document.getElementById("empForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emp = {
+        code: document.getElementById("empCode").value.trim(),
+        name: document.getElementById("empName").value.trim(),
+        role: document.getElementById("empRole").value.trim(),
+        pass: document.getElementById("empPass").value.trim(),
+        salary: Number(document.getElementById("empSalary").value || 0),
+        bonus: Number(document.getElementById("empBonus").value || 0),
+        advance: Number(document.getElementById("empAdvance").value || 0)
+      };
+      const idx = state.employees.findIndex((x) => String(x.code) === emp.code);
+      if (idx >= 0) state.employees[idx] = emp; else state.employees.push(emp);
+      saveLocalState();
+      renderAll();
+      if (db && cloudReady) {
+        try { await setDoc(doc(db, "employees", emp.code), emp); } catch {}
+      }
+      showBox("appAlert", "تم حفظ بيانات الموظف.", true);
     });
 
-    tabEmp.addEventListener("click", () => {
-      tabEmp.classList.add("active");
-      tabAdmin.classList.remove("active");
-      empForm.style.display = "block";
-      adminForm.style.display = "none";
-      alertBox.style.display = "none";
+    document.getElementById("attForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("attEmpSelect").value;
+      const emp = state.employees.find((x) => String(x.code) === String(code));
+      if (!emp) return;
+      const record = {
+        time: new Date().toLocaleString("ar-EG"),
+        code: emp.code,
+        name: emp.name,
+        type: document.getElementById("attType").value,
+        note: document.getElementById("attNote").value.trim()
+      };
+      state.attendance.push(record);
+      saveLocalState();
+      renderAll();
+      if (db && cloudReady) {
+        try { await addDoc(collection(db, "attendance"), record); } catch {}
+      }
+      showBox("appAlert", "تم تسجيل الحركة.", true);
     });
 
-    document.getElementById("clearCacheBtn").addEventListener("click", async () => {
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("txEmpSelect").value;
+      const emp = state.employees.find((x) => String(x.code) === String(code));
+      if (!emp) return;
+      const type = document.getElementById("txType").value;
+      const amount = Number(document.getElementById("txAmount").value || 0);
+      const note = document.getElementById("txNote").value.trim();
+      if (type === "سلفة") emp.advance = Number(emp.advance || 0) + amount;
+      else emp.bonus = Number(emp.bonus || 0) + amount;
+      const tx = { time: new Date().toLocaleString("ar-EG"), code: emp.code, type, amount, note };
+      state.transactions.push(tx);
+      saveLocalState();
+      renderAll();
+      if (db && cloudReady) {
+        try {
+          await setDoc(doc(db, "employees", emp.code), emp);
+          await addDoc(collection(db, "transactions"), tx);
+        } catch {}
+      }
+      showBox("appAlert", `تم ترحيل ${type} بقيمة ${amount}.`, true);
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const code = document.getElementById("setAdminCode").value.trim() || "1234";
+      const pass = document.getElementById("setAdminPass").value.trim() || "123456";
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ code, pass }));
+      showBox("appAlert", "تم تحديث كود وكلمة مرور الأدمن.", true);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mlw-lighting-backup.json";
+      a.click();
+    });
+
+    document.getElementById("syncBtn").addEventListener("click", async () => {
+      await syncFromCloud();
+      renderAll();
+      showBox("appAlert", cloudReady ? "تمت المزامنة مع Firestore." : "تعذر الاتصال بـ Firestore؛ العمل مستمر محلياً.", cloudReady);
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("mlw_session_role");
+      location.reload();
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", async () => {
       localStorage.clear();
       sessionStorage.clear();
       if ("caches" in window) {
-        const names = await caches.keys();
-        await Promise.all(names.map((n) => caches.delete(n)));
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
       }
-      if (navigator.serviceWorker) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      }
-      ({ auth, db } = await initFirebaseClean());
-      showAlert("تم تصفير الكاش المحلي وإعادة تهيئة Firebase بالمفتاح الرسمي.", true);
+      state = { employees: [], attendance: [], transactions: [] };
+      showBox("loginAlert", "تم تصفير الكاش والبيانات المحلية.", true);
     });
 
-    async function loadEmployeesTable() {
-      const snap = await getDocs(collection(db, "employees"));
-      let rows = "";
-      snap.forEach((d) => {
-        const data = d.data();
-        rows += `
-          <tr>
-            <td>${data.code ?? d.id}</td>
-            <td>${data.name ?? "-"}</td>
-            <td>${data.bonus ?? 0}</td>
-            <td>${data.advance ?? 0}</td>
-          </tr>
-        `;
-      });
-      document.getElementById("empResult").innerHTML = `
-        <h3>قائمة الموظفين (employees)</h3>
-        <table>
-          <thead><tr><th>الكود</th><th>الاسم</th><th>المكافأة</th><th>السلفة</th></tr></thead>
-          <tbody>${rows || "<tr><td colspan='4'>لا توجد بيانات</td></tr>"}</tbody>
-        </table>
-      `;
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        authBadge.textContent = "مسجل: " + user.email;
-        authBadge.className = "badge ok";
-        dbBadge.textContent = "متصل بـ Firestore";
-        dbBadge.className = "badge ok";
-        loginCard.style.display = "none";
-        adminPanel.style.display = "block";
-        document.getElementById("currentAdminEmail").textContent = user.email;
-        await loadEmployeesTable();
-      } else {
-        authBadge.textContent = "غير مسجل";
-        authBadge.className = "badge warn";
-        dbBadge.textContent = "غير متصل (مطلوب Auth)";
-        dbBadge.className = "badge warn";
-        loginCard.style.display = "block";
-        adminPanel.style.display = "none";
-      }
-    });
-
-    adminForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminAuthPass").value;
-      const btn = document.getElementById("loginBtn");
-      btn.disabled = true;
-      alertBox.style.display = "none";
-
-      try {
-        ({ auth, db } = await initFirebaseClean());
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        showAlert(
-          `Firebase Auth Error (${err.code || "unknown"}): ${err.message}\n` +
-          `لو الخطأ auth/api-key-not-valid: راجع Google Cloud -> Credentials -> API key وتأكد من تفعيل Identity Toolkit API وإزالة القيود مؤقتاً.`
-        );
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    empForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const code = document.getElementById("empCode").value.trim();
-      const pass = document.getElementById("empPass").value.trim();
-      try {
-        const snap = await getDoc(doc(db, "employees", code));
-        if (!snap.exists()) {
-          showAlert("الكود غير موجود في مجموعة employees.");
-          return;
-        }
-        const data = snap.data();
-        if (String(data.pass ?? "") !== pass) {
-          showAlert("كلمة مرور الموظف غير صحيحة.");
-          return;
-        }
-        showAlert(
-          `الاسم: ${data.name ?? "-"}\nالسلفة: ${data.advance ?? 0}\nالمكافأة: ${data.bonus ?? 0}`,
-          true
-        );
-      } catch (err) {
-        showAlert(`تعذر قراءة بيانات الموظف: ${err.message}`);
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
-    });
+    const savedRole = sessionStorage.getItem("mlw_session_role");
+    if (savedRole) openShell(savedRole);
   </script>
 </body>
 </html>
